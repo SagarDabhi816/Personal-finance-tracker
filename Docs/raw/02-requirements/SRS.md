@@ -8,9 +8,9 @@
 | Academic context | MCA Thesis/Project, academic year 2026–27 (Semester 3 core build; Semester 4 potential enhancements) |
 | Technology direction | MERN — MongoDB, Express.js, React.js, Node.js |
 | Document | `raw/02-requirements/SRS.md` |
-| Version / status | 1.0 — Draft for review |
-| Date | 13 November 2026 |
-| Companion documents | [Semester-3-Features.md](./Semester-3-Features.md), [Semester-4-Roadmap.md](./Semester-4-Roadmap.md) |
+| Version / status | 1.1 — Updated for approved decisions DEC-01 to DEC-17 (first issued 1.0, 13 November 2026) |
+| Date | 20 November 2026 |
+| Companion documents | [Semester-3-Features.md](./Semester-3-Features.md), [Semester-4-Roadmap.md](./Semester-4-Roadmap.md), [Database-Design.md](../03-technical-design/Database-Design.md), [Project-Decisions.md](../04-decisions-and-research/Project-Decisions.md) |
 | Foundation documents (read-only) | Annexure I, Annexure II, Project Overview v1.0 (`raw/01-project-foundation/`) |
 
 ---
@@ -37,10 +37,13 @@ This document describes **what** the system must do. It deliberately does not de
 | CON-nnn / ASM-nnn | Constraint / assumption |
 | OOS-nnn | Out-of-scope item |
 | DEP-nnn | Dependency |
-| UD-nnn | Unresolved design decision |
+| UD-nnn | Earlier unresolved design decision (historical identifier; current status in §13 and Project-Decisions §4) |
+| DEC-nn | Approved decision recorded in Project-Decisions.md |
+| CL-nn | Documentation clarification derived from approved decisions, awaiting confirmation |
+| OPEN-nn | Decision that still requires the project owner's approval |
 | CF-nnn | Conflict or observation found while reviewing source documents |
 
-**Keywords.** "Shall" marks a mandatory Semester 3 requirement. "May" marks an optional capability. Where a requirement depends on an open decision, it carries a tag such as **[UD-007]**. Such a requirement states only what is already confirmed; the open part is described in §13 and no rule has been invented to fill it.
+**Keywords.** "Shall" marks a mandatory Semester 3 requirement. "May" marks an optional capability. Where a requirement depends on an open decision, it carries a tag such as **[OPEN-03]**. Such a requirement states only what is already confirmed; the open part is described in §13 and no rule has been invented to fill it. Requirements that rest on an approved decision cite it as **DEC-nn** ([Project-Decisions.md](../04-decisions-and-research/Project-Decisions.md)).
 
 **Status labels used throughout the three requirements documents**
 
@@ -57,6 +60,7 @@ This document describes **what** the system must do. It deliberately does not de
 | 1 | Annexure I (project abstract) | Authoritative statement of the project. |
 | 2 | Project Overview v1.0 | Authoritative approved baseline. |
 | 3 | Approved scope decisions and clarifications | Clarify scope. Include the six-module Semester 3 scope, the manual-entry-only boundary and the Parent Account / Linked Payment Method model. |
+| 4 | Approved decisions DEC-01 to DEC-17 ([Project-Decisions.md](../04-decisions-and-research/Project-Decisions.md)) | Resolve or supersede open items in §13 and earlier proposed defaults. They do not change the six-module structure. |
 
 Where sources conflict, the conflict is reported in §15 and is not silently resolved by editing the foundation documents. **The foundation documents are not modified by this specification.**
 
@@ -65,16 +69,18 @@ Where sources conflict, the conflict is reported in §15 and is not silently res
 | Term | Definition |
 |---|---|
 | **Virtual record** | A record the user creates manually inside the application. It is not connected to any real bank, card or payment system. |
-| **Parent Account** | A manually created financial account (for example "Bank of Baroda" or "Cash") that holds a recorded balance. It is the only balance-holding account concept for UPI and debit-card activity. |
-| **Linked Payment Method** | A manually created record of a way of paying or receiving money (UPI, Debit Card, Credit Card) organised under exactly one Parent Account. |
+| **Parent Account** | A manually created financial account (type bank, cash or other) that holds a calculated balance. Bank accounts are identified by bank name plus the last four digits of the account number. It is the only balance-holding account concept for UPI and debit-card activity. |
+| **Linked Payment Method** | A manually created record of a way of paying or receiving money (UPI, Debit Card, Credit Card, Bank Transfer; Cash on cash accounts) organised under exactly one Parent Account. |
 | **Payment method** | The descriptive "how" of a transaction. It is a separate concept from the Parent Account that the transaction belongs to. |
-| **Recorded Balance** (also "available balance") | A Parent Account's balance computed from its opening balance and the recorded transactions that affect it. It is not the real bank balance. |
+| **Recorded Balance** (also "available balance") | A Parent Account's balance **calculated** from its opening balance and the recorded transactions that affect it. It is never stored (DEC-01) and is not the real bank balance. |
+| **Opening balance** | The balance entered when an account is created. It cannot be edited afterwards (DEC-12). |
 | **Credit Card Outstanding Due** | The amount the user owes on a Credit Card, accumulated from credit-card transactions and reduced by recorded bill payments. It is a liability, tracked separately from any Parent Account balance. |
 | **Credit-Card Bill Payment** | A record that the user paid some or all of a Credit Card's outstanding due from one of their own accounts. |
 | **Borrowing** | Money received from another person with an obligation to repay. It is a liability, not income. |
 | **Borrowing Repayment** | A recorded payment that reduces the outstanding amount of a Borrowing. |
 | **Internal Transfer** | A movement of money between two of the same user's Parent Accounts. |
-| **Transaction types** | Income, Expense, Transfer, Borrowing, Borrowing Repayment and Credit-Card Bill Payment. |
+| **Deposit** | A transaction that adds money to an account and is neither income nor a loan. Sources: Friend, Cash deposit to bank, Unknown (DEC-10). |
+| **Transaction types** | Income, Expense, Transfer, Borrowing, Borrowing Repayment, Credit-Card Bill Payment and Deposit. |
 
 ### 1.5 References
 
@@ -95,13 +101,13 @@ Six main modules (**Confirmed**):
 | # | Module | Summary |
 |---|---|---|
 | M1 | User Authentication | Registration, login/logout, secure password storage, protected routes, user-specific data access. |
-| M2 | Account Management | Parent Accounts, Linked Payment Methods, opening balances, account-wise balances, deactivation, Credit Card outstanding dues and bill payments. |
+| M2 | Account Management | Parent Accounts, Linked Payment Methods, immutable opening balances, calculated account-wise balances, deactivation and reactivation, Credit Card outstanding dues and bill payments. |
 | M3 | Income Management | Add, edit and delete income transactions. |
 | M4 | Expense Management | Add, edit and delete expense transactions. |
 | M5 | Borrowed Money Management | Borrowings, repayments, partial repayments, outstanding amount, repayment history. |
 | M6 | Dashboard and Transaction History | Totals, account-wise balances, recent transactions, monthly summary, chronological history, transaction details. |
 
-Supporting functionality (not a separate module): **Internal Transfers** between a user's own Parent Accounts, correct balance maintenance after add/edit/delete, and basic validation and error handling.
+Supporting functionality (not a separate module): **Internal Transfers** between a user's own Parent Accounts, **Deposits** (money added to an account that is neither income nor a loan; DEC-10), correct balance calculation after add/edit/delete, and basic validation and error handling.
 
 ### 2.3 Manual-entry-only boundary
 
@@ -125,25 +131,25 @@ The system uses a hierarchical account structure with three distinct concepts. T
 
 ```
 User
- ├── Parent Account  "Bank of Baroda"   (bank name, owner name, nickname, opening balance → Recorded Balance)
+ ├── Parent Account  "Bank of Baroda"   (bank name + last four digits, owner name, name, opening balance → calculated balance)
  │     ├── Linked Payment Method: UPI          → affects the parent's Recorded Balance
  │     ├── Linked Payment Method: Debit Card   → affects the parent's Recorded Balance
  │     └── Linked Payment Method: Credit Card  → creates its own Outstanding Due; no immediate parent deduction
  ├── Parent Account  "SBI"
  │     ├── Linked Payment Method: UPI
  │     └── Linked Payment Method: Debit Card
- └── Parent Account  "Cash"             (see UD-004 for how Cash is represented)
+ └── Parent Account  "Cash"             (account type cash; its Cash payment method is created automatically)
 ```
 
 **How each payment method behaves**
 
 | Payment method | Holds its own balance? | Effect of an expense | Effect of income |
 |---|---|---|---|
-| Cash | Via the Cash Parent Account **[UD-004]** | Decreases the Cash account's Recorded Balance | Increases the Cash account's Recorded Balance |
+| Cash | Via the Cash Parent Account (automatic Cash method, DEC-04) | Decreases the Cash account's Recorded Balance | Increases the Cash account's Recorded Balance |
 | UPI (linked to a parent) | **No** | Decreases the parent's Recorded Balance | Increases the parent's Recorded Balance |
 | Debit Card (linked to a parent) | **No** | Decreases the parent's Recorded Balance | Increases the parent's Recorded Balance |
-| Credit Card (linked to a parent) | **No balance; has an Outstanding Due** | Increases that card's Outstanding Due; parent balance unchanged at that time | Not supported in Semester 3 **[UD-011]** |
-| Bank Transfer | Not yet decided | Not yet decided | Not yet decided **[UD-005]** |
+| Credit Card (linked to a parent) | **No balance; has an Outstanding Due** | Increases that card's Outstanding Due; parent balance unchanged at that time | Not allowed in Semester 3 (CL-09) |
+| Bank Transfer (linked to a parent) | **No** | Decreases the parent's Recorded Balance | Increases the parent's Recorded Balance |
 
 Payment methods under one Parent Account never share a balance with, or affect, the records of another Parent Account. UPI and Debit Card under the same parent act on that same parent's single Recorded Balance. This is the intended behaviour, not double counting, because they are *routes* to one balance rather than separate balances.
 
@@ -157,6 +163,7 @@ Payment methods under one Parent Account never share a balance with, or affect, 
 | Borrowing | Money received from another person as a loan. |
 | Borrowing Repayment | A repayment against a Borrowing. |
 | Credit-Card Bill Payment | A payment that reduces a Credit Card's Outstanding Due. |
+| Deposit | Money added to an account that is not income and not a loan (source: Friend, Cash deposit to bank or Unknown). |
 
 ### 3.4 Operating environment
 
@@ -181,7 +188,7 @@ No administrator role is committed for Semester 3. The Overview (§6.2) states t
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-001 | The system shall allow a visitor to register a user account. The required registration fields and any uniqueness rules are defined in later documents **[UD-021]**. | Overview §8.1 |
+| FR-001 | The system shall allow a visitor to register a user account. Registration follows the existing implementation (name, email and password). | Overview §8.1; DEC-15 |
 | FR-002 | The system shall allow a registered user to log in with valid credentials and shall reject invalid credentials without revealing which part was wrong. | Overview §8.1 |
 | FR-003 | The system shall allow a logged-in user to log out, after which protected pages and data shall no longer be accessible without logging in again. | Overview §8.1 |
 | FR-004 | The system shall store passwords only in a securely hashed form and never as plain text (see SEC-001). | Overview §§8.1, 9.3 |
@@ -193,23 +200,23 @@ No administrator role is committed for Semester 3. The Overview (§6.2) states t
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-008 | The system shall allow a user to create a **Parent Account** by entering: bank name, account owner name, account name or nickname, and opening balance. These are manually entered virtual records. | Approved clarification |
-| FR-009 | The system shall allow the user to create a **Cash** account as a manually created virtual account. Bank-specific details do not apply to it **[UD-004]**. | Approved scope; Annexure I ¶1 |
+| FR-008 | The system shall allow a user to create a **Parent Account** of type bank, cash or other. Cash and other accounts require a display name; bank accounts require Bank Name, exactly the **last four digits** of the account number and opening balance. Bank owner name is optional; bank identity is Bank Name + last four digits. Only the last four digits are stored (DEC-05, DEC-22). | Approved clarification; DEC-05, DEC-22 |
+| FR-009 | The system shall allow the user to create a **Cash** account as a manually created virtual account. Bank-specific details do not apply to it. Creating a cash account automatically creates its Cash payment method (DEC-04). | Approved scope; Annexure I ¶1; DEC-04 |
 | FR-010 | The system shall allow a user to create and manage multiple Parent Accounts. | Annexure I ¶2; Overview §8.2 |
 | FR-011 | The system shall display each Parent Account with its current Recorded Balance (account-wise balances). | Annexure I ¶3; Overview §8.2 |
-| FR-012 | The system shall allow a user to edit the details of their Parent Accounts. | Overview §8.2 |
-| FR-013 | The system shall record an opening balance for each Parent Account. Whether it can be changed after transactions exist, and whether it may be zero or negative, is undecided **[UD-001, UD-003]**. | Overview §8.2 |
-| FR-014 | The system shall allow a user to deactivate a Parent Account. Historical records of a deactivated account shall be preserved. The effects of deactivation are detailed in **[UD-018]**. | Overview §8.2 |
-| FR-015 | A Parent Account's Recorded Balance shall be computed from its opening balance and the recorded transactions that affect it. UPI and Debit Card transactions linked to it shall be included. Credit Card transactions shall not be deducted from it at the time of the purchase (see FIN-001, FIN-004). | Approved clarification |
+| FR-012 | The system shall allow a user to edit the details of their Parent Accounts: name, optional bank owner name, and for bank accounts the bank name and last four digits (subject to FR-074). The account type and the opening balance cannot be edited (CL-02, DEC-12, DEC-22). | Overview §8.2; DEC-12, DEC-22 |
+| FR-013 | The system shall record a non-negative integer-paise opening balance for each Parent Account when it is created. The opening balance **cannot be edited afterwards** and shall never be overwritten by deposits or other transactions (DEC-12, DEC-21). | Overview §8.2; DEC-12, DEC-21 |
+| FR-014 | The system shall allow a user to deactivate a Parent Account only when the conditions in FR-072 are met. Historical records of a deactivated account shall be preserved and remain accessible. | Overview §8.2; DEC-11 |
+| FR-015 | A Parent Account's Recorded Balance shall be **calculated** from its opening balance and the recorded transactions that affect it (income, deposits, transfers, borrowings, repayments, card payments and non-credit-card expenses). UPI and Debit Card transactions linked to it shall be included. Credit Card transactions shall not be deducted from it at the time of the purchase (see FIN-001, FIN-004). | Approved clarification; DEC-01 |
 
 ### 5.3 Module M2 — Account Management: Linked Payment Methods
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-016 | The system shall allow a user to create Linked Payment Methods under a Parent Account. The supported types are **UPI, Debit Card and Credit Card**. These are virtual records; no real UPI ID, card or bank is contacted. Whether several methods of the same type may exist under one parent is undecided **[UD-006]**. | Approved clarification |
-| FR-017 | Every Linked Payment Method shall belong to exactly one Parent Account, and that association shall be maintained for as long as the method exists. Moving a method to a different parent is undecided **[UD-019]**. | Approved clarification |
+| FR-016 | The system shall allow a user to create Linked Payment Methods under a Parent Account. The supported types are **UPI, Debit Card, Credit Card and Bank Transfer**; a Cash method exists automatically on cash accounts (DEC-04). A bank account may have at most one method per type (DEC-16A); the older multiple-method wording is superseded. These are virtual records; no real UPI ID, card or bank is contacted. | Approved clarification; DEC-04, DEC-16A |
+| FR-017 | Every Linked Payment Method shall belong to exactly one Parent Account, and that association shall be maintained for as long as the method exists. A method cannot be moved to a different parent (CL-14). | Approved clarification |
 | FR-018 | The system shall display each Parent Account together with its Linked Payment Methods. | Approved clarification |
-| FR-019 | The system shall allow a user to edit and deactivate their Linked Payment Methods. Historical transactions that used a method shall remain intact **[UD-018]**. | Overview §8.2 |
+| FR-019 | The system shall allow a user to edit, deactivate and reactivate their Linked Payment Methods. Historical transactions that used a method shall remain intact. An inactive method cannot be used for new transactions. A credit-card method cannot be deactivated while its due is above ₹0 (CL-06). | Overview §8.2; DEC-04 |
 | FR-020 | A Linked Payment Method shall be a concept distinct from a Parent Account. UPI and Debit Card methods shall **not** hold separate balances. | Approved clarification; Overview §17.3 |
 | FR-021 | Payment methods belonging to one Parent Account shall not interfere with the records or balances of another Parent Account. | Approved clarification |
 | FR-022 | A Linked Payment Method shall be identifiable by a non-sensitive label or type. The system shall not require full bank-account numbers or card numbers, and shall never store CVV, PIN, passwords or banking credentials (see SEC-005). | Overview §8.2 |
@@ -223,35 +230,35 @@ Credit cards are treated separately because their transactions create outstandin
 |---|---|---|
 | FR-024 | When an expense is recorded using a Credit Card, the system shall increase that Credit Card's Outstanding Due and shall **not** immediately deduct the amount from the parent's Recorded Balance. | Approved clarification |
 | FR-025 | The system shall display the Outstanding Due of each Credit Card. | Approved clarification |
-| FR-026 | The system shall allow a user to record a Credit-Card Bill Payment that reduces the Outstanding Due of a Credit Card and decreases the Recorded Balance of the account used to pay it. The paying-account rules, partial/over-payment and related details are undecided **[UD-009]**. | Approved clarification (accounting review) |
-| FR-027 | A Credit-Card Bill Payment shall not be counted as income, and shall not be counted as an expense in a way that double-counts the original credit-card purchase (see FIN-006). Which of the two events is the recognised expense is recorded as **[UD-007]**. | Overview §9.1 |
-| FR-028 | Editing or deleting a credit-card expense or a Credit-Card Bill Payment shall keep the Outstanding Due and the affected account balance consistent. Edge cases are tracked under **[UD-009]**. | Overview §9.1 |
+| FR-026 | The system shall allow a user to record a Credit-Card Bill Payment that reduces the Outstanding Due of a Credit Card and decreases the Recorded Balance of the paying account selected by the user (CL-08). The payment shall not exceed the outstanding due; partial payments are allowed. | Approved clarification; DEC-08 |
+| FR-027 | A Credit-Card Bill Payment shall not be counted as income and shall not create a second expense: the purchase is the expense (see FIN-006). | Overview §9.1; DEC-08 |
+| FR-028 | Editing or deleting a credit-card expense or a Credit-Card Bill Payment shall keep the Outstanding Due and the affected account balance consistent. An edit or delete that would make the due negative shall be rejected with an explanation. | Overview §9.1; DEC-06 |
 
 ### 5.5 Module M3 — Income Management
 
 | ID | Requirement | Source |
 |---|---|---|
 | FR-029 | The system shall allow a user to add an income transaction. | Annexure I ¶2 |
-| FR-030 | An income transaction shall record: amount, date, time, category, associated Parent Account, payment method, and an optional description/source. | Annexure I ¶2; approved scope |
+| FR-030 | An income transaction shall record: amount, date, time, category, associated Parent Account, payment method, and an optional description/source. Backdating is allowed; its calendar date in the request's explicit UTC offset must be today or earlier (DEC-14, DEC-23). | Annexure I ¶2; DEC-14, DEC-23 |
 | FR-031 | Recording income shall increase the Recorded Balance of the selected Parent Account and shall contribute to income totals. | Overview §8.3 |
 | FR-032 | The system shall allow a user to edit an income transaction and shall correctly adjust affected balances and totals. | Overview §8.3 |
-| FR-033 | The system shall allow a user to delete an income transaction and shall correctly adjust affected balances and totals. Whether deletion is permanent or soft is undecided **[UD-002]**. | Overview §8.3 |
+| FR-033 | The system shall allow a user to delete an income transaction and shall correctly recalculate affected balances and totals. Deletion is permanent (hard delete). | Overview §8.3; DEC-06 |
 
 ### 5.6 Module M4 — Expense Management
 
 | ID | Requirement | Source |
 |---|---|---|
 | FR-034 | The system shall allow a user to add an expense transaction. | Annexure I ¶2 |
-| FR-035 | An expense transaction shall record: amount, date, time, category, associated Parent Account, payment method, and an optional description/payee. | Annexure I ¶2; approved scope |
-| FR-036 | Recording an expense shall affect balances according to the payment method: **Cash, UPI and Debit Card** shall decrease the relevant Parent Account's Recorded Balance; **Credit Card** shall increase that card's Outstanding Due (FR-024). Every expense shall contribute to expense totals subject to **[UD-007]**. | Approved clarification |
+| FR-035 | An expense transaction shall record: amount, date, time, category, associated Parent Account, payment method, and an optional description/payee. Backdating is allowed; future timestamps are rejected by the backend and frontend. DEC-23's calendar-date rule applies only to income. | Annexure I ¶2; DEC-14 |
+| FR-036 | Recording an expense shall affect balances according to the payment method: **Cash, UPI, Debit Card and Bank Transfer** shall decrease the relevant Parent Account's Recorded Balance; **Credit Card** shall increase that card's Outstanding Due (FR-024). Every expense, whatever the method, shall contribute to expense totals at the time of purchase. | Approved clarification; DEC-08 |
 | FR-037 | The system shall allow a user to edit an expense transaction and shall correctly adjust affected balances, dues and totals. This includes the case where the payment method or account is changed. | Overview §8.4 |
-| FR-038 | The system shall allow a user to delete an expense transaction and shall correctly adjust affected balances, dues and totals **[UD-002]**. | Overview §8.4 |
+| FR-038 | The system shall allow a user to delete an expense transaction and shall correctly recalculate affected balances, dues and totals. Deletion is permanent (hard delete), subject to FR-028. | Overview §8.4; DEC-06 |
 
 ### 5.7 Categories
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-039 | Every income and expense transaction shall have a category chosen from a selectable set of categories. For Semester 3 the set is predefined and custom category management is deferred to Semester 4. The contents of the predefined list are undecided **[UD-020]**. | Annexure I ¶2; Overview §19.8; scope decision |
+| FR-039 | Every income and expense transaction shall have a category chosen from the predefined constants — income: Salary, Business, Interest, Gift, Other; expense: Food, Groceries, Transport, Fuel, Rent, Utilities, Shopping, Health, Education, Entertainment, Travel, Other. Custom categories are future scope. | Annexure I ¶2; DEC-13 |
 
 ### 5.8 Supporting functionality — Internal Transfers
 
@@ -260,37 +267,37 @@ Credit cards are treated separately because their transactions create outstandin
 | FR-040 | The system shall allow a user to record a transfer between two of their own Parent Accounts, with an amount and a date/time. | Overview §8.5 |
 | FR-041 | A transfer shall decrease the source account's Recorded Balance and increase the destination account's Recorded Balance by the same amount. | Overview §8.5 |
 | FR-042 | A transfer shall not be counted as income or as an expense. | Overview §§8.5, 12.4 |
-| FR-043 | The system shall reject invalid transfers: the same account as source and destination, an account belonging to another user, and invalid amounts. Behaviour for insufficient funds and for deactivated accounts is undecided **[UD-003, UD-017]**. | Overview §8.5 |
+| FR-043 | The system shall reject invalid transfers: the same account as source and destination, an account belonging to another user, an inactive account, and invalid amounts. A transfer that leaves the source balance negative is permitted; the UI warns the user (DEC-06). | Overview §8.5; DEC-06 |
 | FR-044 | Transfers shall appear in transaction history and be identifiable as transfers. | Overview §8.5 |
-| FR-045 | A transfer shall update both balances as one logical operation: either both changes are applied or neither is. | Overview §9.1 |
-| FR-046 | The system shall keep balances consistent if a transfer is corrected. Whether transfers can be edited or deleted is undecided **[UD-017]**. | Overview §8.5 |
+| FR-045 | A transfer shall update both balances as one logical operation: either both changes are applied or neither is. It is represented by one unified Transaction record (DEC-02, DEC-18). | Overview §9.1; DEC-02, DEC-18 |
+| FR-046 | The system shall allow a transfer to be edited and deleted, and both affected account balances shall remain correct after any change. | Overview §8.5; DEC-09 |
 
-Transfers occur between **Parent Accounts**, not between payment methods. Whether a transfer may record the payment method used is undecided **[UD-017]**.
+Transfers occur between **Parent Accounts**, not between payment methods. A transfer records no payment method (CL-10).
 
 ### 5.9 Module M5 — Borrowed Money Management
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-047 | The system shall allow a user to record a Borrowing with: lender (person's name), amount, date, and optional notes. | Annexure I ¶2; scope |
+| FR-047 | The system shall allow a user to record a Borrowing with: lender (person's name), amount, date, the **receiving account**, and optional notes. | Annexure I ¶2; DEC-07 |
 | FR-048 | A Borrowing shall be treated as a liability and shall not be counted as earned income. | Overview §§8.6, 12.5 |
 | FR-049 | The system shall allow a user to record Borrowing Repayments against a Borrowing. | Annexure I ¶2 |
 | FR-050 | The system shall support partial repayments, so that several repayments can reduce one Borrowing over time. | scope |
 | FR-051 | The system shall calculate and display total borrowed, total repaid and outstanding borrowed amount (FIN-009). | Overview §8.6 |
 | FR-052 | The system shall display a repayment history for each Borrowing. | Overview §8.6 |
-| FR-053 | A repayment shall be associated with the correct Borrowing. The system shall prevent a repayment from being applied to an unrelated Borrowing. Over-payment handling is undecided **[UD-015]**. | Overview §9.1 |
-| FR-054 | The system shall represent the effect of Borrowing and Repayment on account balances consistently. Whether an account (and payment method) is selected is undecided **[UD-013, UD-014]**. | Overview §19.3–19.4 |
-| FR-055 | The system shall keep outstanding amounts consistent if a Borrowing or Repayment is edited or deleted. The rules are undecided **[UD-016]**. | Overview §9.1 |
+| FR-053 | A repayment shall be linked to its original Borrowing. A repayment that would exceed the outstanding amount (overpayment) or predate the Borrowing shall be rejected (DEC-24). | Overview §9.1; DEC-07, DEC-24 |
+| FR-054 | A Borrowing shall increase the balance of its receiving account, and a Repayment shall decrease the balance of its paying account. Both accounts are required and are selected by the user. | Overview §19.3–19.4; DEC-07 |
+| FR-055 | The system shall keep outstanding amounts consistent if a Borrowing or Repayment is edited or deleted. A Borrowing cannot be deleted, or reduced below the amount already repaid; its receiving account may be changed after repayments exist (DEC-25). A Repayment may be edited or deleted provided the Borrowing's total repayments do not exceed its amount, its date does not predate the Borrowing (DEC-24), and the Borrowing's receiving account is active (DEC-26). | Overview §9.1; DEC-06, DEC-07, DEC-24–DEC-26 |
 
 ### 5.10 Module M6 — Dashboard and Transaction History
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-056 | The dashboard shall display total recorded income and total recorded expenses for a default or selected period. | Annexure I ¶3; Overview §8.7 |
-| FR-057 | The dashboard shall display account-wise balances for Parent Accounts. Credit Card Outstanding Dues shall be shown separately from balances. Aggregate presentation is undecided **[UD-012]**. | Annexure I ¶3 |
+| FR-056 | The dashboard shall display total recorded income and total recorded expenses for a default or selected period. Deposits, transfers, borrowings, repayments and card payments are excluded from both totals. | Annexure I ¶3; Overview §8.7 |
+| FR-057 | The dashboard shall display account-wise balances for Parent Accounts, using the calculated balances supplied by the backend (FR-075). Credit Card Outstanding Dues shall be shown separately from balances. Aggregate presentation is deferred to UI design **[UD-012]**. | Annexure I ¶3 |
 | FR-058 | The dashboard shall display recent transactions. | Overview §8.7 |
-| FR-059 | The dashboard shall display basic monthly income and expense summaries. What "month" means is undecided **[UD-026]**. | Annexure I ¶3; Overview §8.7 |
+| FR-059 | The dashboard shall display basic monthly income and expense summaries for calendar months, from the 1st to the last day in the user's local time (DEC-14). | Annexure I ¶3; Overview §8.7; DEC-14 |
 | FR-060 | The system shall display transaction history in chronological order. | Annexure I ¶2; Overview §8.7 |
-| FR-061 | History and dashboard shall distinguish income, expenses, transfers, borrowings, borrowing repayments and credit-card bill payments. | Overview §8.7 |
+| FR-061 | History and dashboard shall distinguish income, expenses, transfers, borrowings, borrowing repayments, credit-card bill payments and deposits. | Overview §8.7; DEC-10 |
 | FR-062 | The user shall be able to inspect the details of an individual transaction. | Overview §8.7 |
 | FR-063 | Transaction history in Semester 3 shall remain basic. Advanced multi-field search, extensive filtering, exports and advanced analytics are not required (OOS-007). | Overview §8.7 |
 | FR-064 | The payment method used shall be recorded and visible for each transaction to which it applies, so the user can identify which payment method was used. | Annexure I ¶2; approved clarification |
@@ -303,6 +310,19 @@ Transfers occur between **Parent Accounts**, not between payment methods. Whethe
 | FR-066 | The system shall return understandable error messages and handle missing, deleted or inaccessible records safely. | Overview §9.2 |
 | FR-067 | The system shall give clear success and failure feedback, and shall define empty, loading and error states. | Overview §§9.2, 9.4 |
 
+### 5.12 Deposits and Balance Integrity (added by approved decisions)
+
+| ID | Requirement | Source |
+|---|---|---|
+| FR-068 | The system shall allow a user to record a **Deposit** with: amount, target account, date and time, source (**Friend**, **Cash deposit to bank** or **Unknown**) and optional notes. A Cash deposit to Bank requires selecting an owned Cash source account and a Bank target account. | DEC-10, DEC-19 |
+| FR-069 | A Deposit is not income, is not an expense, creates no liability, and never modifies the account's opening balance. Friend/Unknown sources increase the target account; a Cash deposit to Bank decreases the selected Cash account and increases the selected Bank account by the same amount. | DEC-10, DEC-12, DEC-19 |
+| FR-070 | A Deposit may be edited and deleted, subject to the standard ownership, active-account and amount validation. | DEC-10 |
+| FR-071 | Deposits shall appear in transaction history and in the transaction detail view, labelled as deposits and showing their source. | DEC-10 |
+| FR-072 | An account shall be deactivatable only when: its calculated balance is exactly ₹0; the dues of its credit-card methods are ₹0; outstanding borrowings received into it are settled; and its payment methods are clear or settled as applicable. Settled historical borrowing records do not block closure. When deactivation is blocked, the backend shall return a clear reason and the frontend shall display it. Reactivation of accounts and methods shall be permitted. An inactive account or method cannot be used for new transactions, and its transactions remain read-only until reactivation. | DEC-04, DEC-11, DEC-20 |
+| FR-073 | The system shall provide no operation that sets, edits or adjusts an account balance directly. Every balance change shall be the result of a valid transaction. | DEC-01, DEC-12 |
+| FR-074 | Bank accounts shall require the last four digits of the account number. The combination of bank name and last four digits shall be unique per user. Duplicate account names, and several accounts at the same bank with different last four digits, shall be allowed. Full account numbers shall never be stored. | DEC-05 |
+| FR-075 | The backend shall return calculated balances (account balances, credit-card dues, borrowing outstanding) in its responses so that the frontend can display them in dashboards, account lists and account details. | DEC-01 |
+
 ---
 
 ## 6. Non-Functional Requirements
@@ -314,12 +334,12 @@ Transfers occur between **Parent Accounts**, not between payment methods. Whethe
 | NFR-003 | Usability | Forms shall clearly mark required fields and display validation errors next to the relevant field. |
 | NFR-004 | Usability | Empty, loading and error states shall be considered for every data screen. |
 | NFR-005 | Usability | The interface shall make the Parent Account, the payment method and the Credit Card Outstanding Due visibly distinct, so the user is never led to think a payment method holds its own balance. |
-| NFR-006 | Reliability | Operations that change more than one record, such as transfers and bill payments, shall be atomic. A failed operation shall not leave balances partly updated. |
+| NFR-006 | Reliability | Financial mutations shall preserve cross-record invariants under concurrent requests. Operations that change related records shall be atomic; implementations shall use a supported transaction/serialization strategy and fail explicitly rather than fall back to unprotected writes (DEC-27). |
 | NFR-007 | Accuracy | Calculated balances, dues and totals shall be identical across every screen that displays them. |
 | NFR-008 | Performance | Common screens shall respond quickly enough for normal interactive use with a single user's realistic data volume. Measurable targets will be set in the testing documentation. |
 | NFR-009 | Maintainability | Frontend, backend and data responsibilities shall be separated. Financial rules shall be implemented in one place rather than repeated across screens. |
 | NFR-010 | Compatibility | The application shall work in current versions of widely used desktop and mobile web browsers. |
-| NFR-011 | Localisation | Monetary values shall be presented in Indian Rupees (₹). Date and time conventions are set by **[UD-022]**. |
+| NFR-011 | Localisation | Monetary values shall be presented in Indian Rupees (₹). Dates are stored in UTC and displayed in the user's local time zone (DEC-14). |
 | NFR-012 | Testability | Financial rules shall be specified precisely enough to be verified by test cases. |
 | NFR-013 | Documentation | Changes to schemas, APIs or financial rules shall be reflected in the documentation. |
 | NFR-014 | Cost | The core shall not depend on paid third-party APIs. |
@@ -372,14 +392,14 @@ Transfers occur between **Parent Accounts**, not between payment methods. Whethe
 | ID | Requirement |
 |---|---|
 | DR-001 | Every Parent Account, Linked Payment Method, transaction, Borrowing and Repayment shall be linked to its owning user. |
-| DR-002 | A Parent Account shall store: bank name (where applicable, see UD-004), account owner name, account name/nickname, opening balance and its active/inactive status. |
-| DR-003 | A Linked Payment Method shall store its type (UPI, Debit Card or Credit Card), a non-sensitive label, and its link to exactly one Parent Account. |
-| DR-004 | A transaction shall store its type, amount, date and time, category (income/expense), Parent Account, payment method (where applicable) and optional description/source/payee. |
-| DR-005 | Monetary values shall be stored and processed using a representation that avoids floating-point rounding errors (see FIN-011). |
+| DR-002 | A Parent Account shall store: type (bank, cash or other), name, optional owner name for bank accounts, bank name and last four digits (bank accounts only), opening balance (immutable) and its active/inactive status. It shall not store a current balance (DEC-01) or a full account number (DEC-05). |
+| DR-003 | A Linked Payment Method shall store its type (UPI, Debit Card, Credit Card, Bank Transfer or Cash), a non-sensitive label, optional last four digits (cards only) and its link to exactly one Parent Account. It shall not store a balance. |
+| DR-004 | A transaction shall store its type (income, expense, transfer, borrowing, repayment, card payment, deposit), its amount, its date and time in UTC, the relevant account(s) and, depending on the type, payment method, credit card, borrowing reference, category, counterparty, deposit source and notes (Database-Design §6). |
+| DR-005 | Monetary values shall be stored as integer paise and converted to and from rupees at the API/frontend boundary (DEC-03; see FIN-011). |
 | DR-006 | Records shall reference each other consistently: a transaction's payment method must belong to its Parent Account, and a repayment must reference its Borrowing. |
 | DR-007 | Records shall carry creation and last-updated information to support troubleshooting and future auditing. |
 | DR-008 | The system shall not store full bank-account numbers, full card numbers, CVV, PIN, passwords or bank credentials. |
-| DR-009 | Deletion and retention behaviour (permanent or soft) is set by **[UD-002]**. |
+| DR-009 | Transactions are hard-deleted. Accounts and Linked Payment Methods are deactivated and never deleted (DEC-06). |
 
 ### 9.2 Security requirements
 
@@ -404,33 +424,35 @@ All figures are **recorded** figures computed from the user's manual entries (FI
 
 | ID | Requirement |
 |---|---|
-| FIN-001 | **Parent Recorded Balance.** Recorded Balance = opening balance + amounts credited to the account (income received; transfers in; borrowings received **[UD-013]**) − amounts debited from it (Cash, UPI and Debit Card expenses; transfers out; Credit-Card Bill Payments made from it; repayments made from it **[UD-014]**). |
-| FIN-002 | **Credit Card Outstanding Due.** Outstanding Due = opening due **[UD-008]** + credit-card expenses − Credit-Card Bill Payments (adjusted for refunds and charges **[UD-011]**). |
+| FIN-001 | **Parent Recorded Balance (calculated, never stored).** Recorded Balance = opening balance + income received + deposits received + transfers in + borrowings received − expenses made with cash, UPI, debit card or bank transfer − transfers out − borrowing repayments paid − credit-card bill payments paid (DEC-01, DEC-07, DEC-08, DEC-10). |
+| FIN-002 | **Credit Card Outstanding Due** = opening due + credit-card expenses − credit-card bill payments. The opening due is entered as `openingDuePaise` when the credit-card method is created and initializes, but does not create, income or expense. Semester 3 has no interest, fees or refunds (DEC-08, DEC-17). |
 | FIN-003 | UPI and Debit Card transactions affect only the Recorded Balance of the Parent Account they are linked to. They have no balance of their own. |
 | FIN-004 | A Credit Card transaction does not change any Parent Account's Recorded Balance when it is recorded; it changes only the Credit Card's Outstanding Due. |
 | FIN-005 | A Credit-Card Bill Payment shall reduce the Credit Card's Outstanding Due and decrease the paying account's Recorded Balance by the same amount, as one atomic operation. |
-| FIN-006 | The system shall not double-count credit-card spending: the purchase and the later bill payment shall not both be counted as expenses. Which of them is the recognised expense is **[UD-007]**. |
+| FIN-006 | The system shall not double-count credit-card spending: the purchase is the recognised expense and the later bill payment is not (DEC-08). |
 | FIN-007 | A transfer shall decrease the source and increase the destination by the same amount, atomically, and shall not affect income or expense totals. |
-| FIN-008 | A Borrowing is a liability and shall never be counted as income. Whether a Borrowing Repayment counts in expense totals is **[UD-015]**. |
+| FIN-008 | A Borrowing is a liability and shall never be counted as income. A Borrowing Repayment shall not be counted as an expense (DEC-07). |
 | FIN-009 | **Outstanding borrowed amount** = total borrowed − total repaid, for each Borrowing and for the user as a whole. |
-| FIN-010 | Editing or deleting any transaction shall be equivalent to reversing its original effect and applying its corrected effect, leaving all balances, dues and totals consistent. |
-| FIN-011 | Monetary amounts shall be handled so that no rounding errors arise and shall be expressed in INR. Precision and limits are defined in the validation document. |
+| FIN-010 | Editing or deleting any transaction shall leave all balances, dues and totals correct. Because these values are calculated (FIN-018), they reflect the change automatically; the backend rejects any edit or delete whose resulting state would be invalid (DEC-06). |
+| FIN-011 | Monetary amounts shall be stored and calculated as integer paise, with no floating-point arithmetic, and presented in INR (DEC-03). Limits are defined in the validation document. |
 | FIN-012 | Dashboard, account views and history shall use the same calculation logic, so that the same figure is never shown with two different values. |
-| FIN-013 | Income and expense totals shall include only income and expense transactions. They shall exclude transfers, borrowings, borrowing repayments and Credit-Card Bill Payments, except as set by UD-007 and UD-015. |
+| FIN-013 | Income and expense totals shall include only income and expense transactions. They shall exclude deposits, transfers, borrowings, borrowing repayments and credit-card bill payments. Credit-card purchases count as expenses. |
 | FIN-014 | A Credit Card's Outstanding Due shall be presented separately from any Parent Account's Recorded Balance and shall not be silently merged into it. How the two combine into a net position is **[UD-012]**. |
 | FIN-015 | Calculations shall use only the authenticated user's own records. |
 | FIN-016 | A payment method and its Parent Account are distinct concepts; the same money shall never be counted once through the account and again through the payment method. |
 | FIN-017 | Recorded figures are based on user entries and are not synchronised with any bank or payment provider. |
+| FIN-018 | **Derived values.** Account balances, credit-card dues and borrowing outstanding are calculated from transactions on demand and are never stored (DEC-01). |
+| FIN-019 | A Deposit increases the target account's balance and is excluded from income and expense totals (DEC-10). |
 
 ### 10.1 Worked illustration of the credit-card flow
 
-The figures below are illustrative. Expense recognition in the totals follows **[UD-007]**, whose proposed default is recognition at purchase.
+The figures below are illustrative. Expense recognition in the totals follows DEC-08 (at purchase). A fuller example including deposits, borrowing and transfers is in [Database-Design.md §9.3](../03-technical-design/Database-Design.md).
 
 | Step | Bank of Baroda Recorded Balance | Credit Card Outstanding Due | Expense total |
 |---|---|---|---|
 | Start (opening balance ₹50,000; no dues) | ₹50,000 | ₹0 | ₹0 |
 | UPI expense ₹378 (parent: Bank of Baroda) | ₹49,622 | ₹0 | ₹378 |
-| Credit Card expense ₹2,000 | ₹49,622 (unchanged) | ₹2,000 | ₹2,378 *(proposed default, UD-007)* |
+| Credit Card expense ₹2,000 | ₹49,622 (unchanged) | ₹2,000 | ₹2,378 *(DEC-08)* |
 | Credit-Card Bill Payment ₹2,000 from Bank of Baroda | ₹47,622 | ₹0 | ₹2,378 (**no further increase**; FIN-006) |
 
 ---
@@ -448,11 +470,13 @@ The figures below are illustrative. Expense recognition in the totals follows **
 | OOS-007 | Advanced search, extensive filtering, CSV export, backup/restore, bank-statement CSV import, daily statements and detailed timelines. |
 | OOS-008 | Advanced charts, analytics, projections and forecasting. |
 | OOS-009 | Money lending and recovery tracking (money lent to others). |
-| OOS-010 | Enhanced credit-card tracking: credit limits, billing cycles, due dates, minimum due, interest, fees, EMI conversion, rewards (candidate Semester 4 items; see UD-010, UD-011). |
+| OOS-010 | Enhanced credit-card tracking: credit limits, billing cycles, due dates, minimum due, interest, fees, EMI conversion, rewards (excluded by DEC-08; candidate Semester 4 items). |
 | OOS-011 | Shared household or joint-account management. |
 | OOS-012 | Investment, tax, AI-generated advice and loan application features. |
 | OOS-013 | Custom financial cycles (for example the 7th to the 6th of the next month) and custom category management. |
-| OOS-014 | Password reset, email verification, social login and multi-factor authentication, unless later required (Overview §8.1). |
+| OOS-014 | Email verification, social login and multi-factor authentication. Password reset is included in Module 1. |
+| OOS-015 | Any direct editing or adjustment of a balance, and editing an opening balance after account creation (DEC-01, DEC-12). |
+| OOS-016 | Soft deletion, undo of deleted transactions and audit history (DEC-06). |
 
 ---
 
@@ -465,49 +489,43 @@ The figures below are illustrative. Expense recognition in the totals follows **
 | DEP-003 | Every module other than M1 depends on authentication and per-user data isolation (M1). |
 | DEP-004 | Dashboard and history (M6) depend on all transaction-producing features (M3, M4, transfers, M5, bill payments). |
 | DEP-005 | Repayments (FR-049) depend on Borrowings (FR-047). |
-| DEP-006 | Detailed design documents (business logic, database, API, validation, UI/UX) depend on resolving the relevant **UD** items below. |
+| DEP-006 | Detailed designs depend on approved decisions; the M2/M3 decisions previously tracked as OPEN-01/02/03/06/07 are recorded in DEC-18–DEC-23 (§13). |
 | DEP-007 | Semester 4 planning features depend on a stable, correct Semester 3 data model (see Semester-4-Roadmap.md). |
 
 ---
 
-## 13. Unresolved Requirements and Design Decisions
+## 13. Open Decisions and Status of Earlier Decisions
 
-UD-023 and UD-025 are intentionally unused (numbers withdrawn during drafting and not reassigned, so existing references stay stable). No business rule has been invented for these items. Where a default is **Proposed**, it is offered for approval only. Priority: **P1** = blocks the database and business-logic design; **P2** = needed before the affected feature is built; **P3** = can be settled during detailed design.
+The approved decisions DEC-01 to DEC-27 resolve the M2/M3 items previously listed here and the four M4/M5 pre-implementation decisions. Reasoning is in [Project-Decisions.md](../04-decisions-and-research/Project-Decisions.md). OPEN-04 is resolved by DEC-16 and OPEN-05 is resolved by DEC-17. No approved M2–M5 decision remains open.
 
-### 13.1 Account model and credit cards (from the Parent Account clarification)
+### 13.1 Resolved M2/M3 decisions
 
-| ID | Decision needed | Affects | Priority | Proposed default (for approval) |
-|---|---|---|---|---|
-| UD-004 | How **Cash** is represented: as a Parent Account without bank details, with its own "Cash" payment method, or otherwise. Which Parent Account fields (bank name, owner name) apply to it. | FR-009, DR-002 | P1 | Treat Cash as a Parent Account of a "cash" kind with an implicit Cash payment method; bank name not applicable. |
-| UD-005 | Where **Bank Transfer** (listed as a payment method in the scope notes) fits: a fourth linkable method, a parent-level method that affects the parent balance, or omitted. Not in the approved list of linkable methods (UPI, Debit Card, Credit Card). | §3.2 | P1 | Treat as a parent-level method affecting the parent's balance, pending approval. |
-| UD-006 | Whether one parent may have several methods of the same type (for example two debit cards or two credit cards). | FR-016 | P1 | Allow, with a distinguishing label. |
-| UD-007 | **Credit-card expense recognition timing.** Is the expense counted when the purchase is recorded, or when the bill is paid? Counting both would double-count (FIN-006). | FR-027, FR-036, FIN-006, FIN-013 | P1 | Count at purchase; treat bill payment as settlement of a liability, not an expense. |
-| UD-008 | Whether a Credit Card can have an **opening outstanding due** when first created. | FIN-002 | P1 | Allow an optional opening due. |
-| UD-009 | **Bill-payment rules.** Which accounts may pay (the card's own parent only, or any of the user's Parent Accounts); whether a payment method is recorded for the payment; partial payments; over-payment above the due; negative dues; effect of editing or deleting a purchase or payment that has already been settled. | FR-026, FR-028 | P1 | Any of the user's own active Parent Accounts; partial payments allowed; over-payment rejected. |
-| UD-010 | Whether **credit limit** and available credit are tracked in Semester 3. | FR-025 | P2 | Defer to Semester 4. |
-| UD-011 | Credit-card **refunds, reversals, cashback, fees and interest**, and whether income through a Credit Card is ever allowed. | FR-030, FIN-002 | P2 | Not supported in Semester 3; income may not use a Credit Card. |
-| UD-012 | **Aggregate presentation** on the dashboard: whether "total balance" includes or excludes Credit Card dues and outstanding borrowings, and whether a net position is shown. | FR-057, FIN-014 | P2 | Show Parent balances, credit dues and borrowed outstanding as separate figures; no combined net figure. |
-| UD-018 | Effects of **deactivation**: parent with linked methods, non-zero balance or unpaid credit due; method with historical use; whether deactivated accounts count in totals; reactivation. | FR-014, FR-019 | P2 | Deactivated records accept no new transactions; history is retained; reactivation allowed. |
-| UD-019 | Whether a Linked Payment Method can be **moved** to a different parent. | FR-017 | P3 | Not allowed. |
-| UD-024 | Purpose and validation of **account owner name**: whether it may differ from the registered user's name. | FR-008 | P3 | Free text, defaulting to the user's name. |
+| Former open item | Finalized rule | Decision |
+|---|---|---|
+| OPEN-01 | Cash-to-Bank deposit requires a Cash source and Bank target and moves equal amounts | DEC-19 |
+| OPEN-02 | Outstanding borrowing received into an account blocks closure; settled borrowing history does not | DEC-20 |
+| OPEN-03 | Transactions involving inactive accounts/methods remain read-only until reactivation | DEC-20 |
+| OPEN-06 | Opening balance is a non-negative integer-paise value and immutable | DEC-21 |
+| OPEN-07 (income) | Income date must be today or earlier in its explicit request offset; other transaction-date behavior is unchanged | DEC-23 |
 
-### 13.2 General financial and technical decisions (from Overview §19)
+### 13.2 Status of earlier open items (UD)
 
-| ID | Decision needed | Affects | Priority | Proposed default (for approval) |
-|---|---|---|---|---|
-| UD-001 | Whether the opening balance can be edited after transactions exist, and how it is reconciled. | FR-013 | P1 | Editable, with a visible record of the change. |
-| UD-002 | Permanent deletion versus soft deletion, and how balances are recalculated. | FR-033, FR-038, DR-009 | P1 | Soft deletion, excluded from calculations. |
-| UD-003 | Whether balances may go **negative** (insufficient funds for transfers, expenses, opening balance). | FR-013, FR-043 | P1 | Reject transfers and bill payments that exceed the source balance; decide expenses separately. |
-| UD-013 | Whether recording a **Borrowing** requires selecting the account (and payment method) that received the money. | FR-054, FIN-001 | P1 | Require a receiving Parent Account. |
-| UD-014 | Which account or payment method **funds a Repayment**, and whether Credit Card use is allowed for it. | FR-054 | P1 | Require a paying Parent Account; Credit Card not allowed. |
-| UD-015 | **Repayment linking and over-payment**: whether each repayment must reference one specific Borrowing; whether repayments count in expense totals. | FR-053, FIN-008 | P1 | Link to one Borrowing; reject over-payment; do not count as expense. |
-| UD-016 | Editing or deleting a Borrowing that already has repayments, and editing or deleting a Repayment. | FR-055 | P2 | Block deletion of a Borrowing with repayments. |
-| UD-017 | Transfer **edit/delete**; whether a transfer records a payment method; transfers involving deactivated accounts. | FR-043, FR-046 | P2 | Allow delete and edit with balance reversal; no payment method on transfers. |
-| UD-020 | The **predefined category list** for income and expenses, and whether an "uncategorised" option exists. | FR-039 | P2 | List to be approved during feature design. |
-| UD-021 | **Authentication details:** registration fields, mechanism, session expiry, whether an administrator role, email verification or password recovery exist; hosting/HTTPS. | FR-001, SEC-008, SEC-010 | P2 | Email and password; no administrator in Semester 3. |
-| UD-022 | **Date/time and currency conventions:** storage, time zone, display format; whether future-dated or backdated transactions are allowed. | NFR-011, DR-004 | P2 | Store in UTC, display in the user's local time; allow backdating. |
-| UD-026 | Definition of "month" for monthly summaries and the default dashboard period. | FR-056, FR-059 | P3 | Calendar month; custom cycles in Semester 4. |
+| UD | Status | UD | Status |
+|---|---|---|---|
+| UD-001 | Resolved (DEC-12) | UD-014 | Resolved (DEC-07) |
+| UD-002 | Resolved (DEC-06) | UD-015 | Resolved (DEC-07) |
+| UD-003 | Resolved (DEC-06) | UD-016 | Resolved (DEC-06, DEC-07) |
+| UD-004 | Resolved (DEC-04) | UD-017 | Resolved (DEC-06, DEC-09) |
+| UD-005 | Resolved (DEC-04) | UD-018 | Resolved (DEC-20); inactive records are read-only until reactivation |
+| UD-006 | Resolved (DEC-16A); one method per type, older multiplicity rule superseded | UD-019 | Resolved (CL-14) |
+| UD-007 | Resolved (DEC-08) | UD-020 | Resolved (DEC-13) |
+| UD-008 | Resolved (DEC-17) | UD-021 | Resolved (DEC-15); 1-hour JWTs, `/me`, and per-token revocation; hosting/deployment deferred |
+| UD-009 | Resolved (DEC-06, DEC-08) | UD-022 | Resolved for income (DEC-23); other transaction date behavior unchanged |
+| UD-010 | Resolved — excluded (DEC-08) | UD-024 | Resolved — optional free text for bank accounts (DEC-22) |
+| UD-011 | Resolved — excluded (DEC-08) | UD-026 | Resolved (DEC-14) |
+| UD-012 | Deferred to UI design | UD-013 | Resolved (DEC-07) |
 
+UD-023 and UD-025 were never used.
 ---
 
 ## 14. Traceability
@@ -525,22 +543,43 @@ UD-023 and UD-025 are intentionally unused (numbers withdrawn during drafting an
 | ¶3: web application using the MERN stack | CON-002 |
 | ¶4: foundation for future planning (affordability, loan repayments, recurring commitments) | Out of scope for Semester 3 (OOS-003–OOS-006); see Semester-4-Roadmap.md |
 | ¶5: practical, user-friendly, extensible platform | NFR-001, NFR-002, NFR-009 |
+| Deposits are not named in Annexure I; added by approved decision DEC-10 as supporting functionality | FR-068–FR-071, FIN-019 |
 
 ### 14.2 Project Overview → requirements
 
 | Overview section | Requirements |
 |---|---|
 | §8.1 Authentication | FR-001–FR-007, SEC-001–SEC-004 |
-| §8.2 Account management | FR-008–FR-023 |
+| §8.2 Account management | FR-008–FR-023, FR-072–FR-075 |
 | §8.3 Income | FR-029–FR-033 |
 | §8.4 Expenses | FR-034–FR-038 |
 | §8.5 Transfers | FR-040–FR-046 |
 | §8.6 Borrowed money | FR-047–FR-055 |
 | §8.7 Dashboard and history | FR-056–FR-064 |
-| §9 Supporting requirements | FR-065–FR-067, NFR-001–NFR-009, SEC-001–SEC-010, FIN-001–FIN-017 |
+| §9 Supporting requirements | FR-065–FR-067, NFR-001–NFR-009, SEC-001–SEC-010, FIN-001–FIN-019 |
 | §12 Financial concepts | FIN-001–FIN-017 |
 | §13 Out of scope | OOS-001–OOS-014 |
-| §19 Decisions to finalise | UD-001–UD-026 |
+| §19 Decisions to finalise | M2/M3 items settled by DEC-18–DEC-23 ([Project-Decisions.md](../04-decisions-and-research/Project-Decisions.md)) |
+
+### 14.3 Approved decisions → requirements
+
+| Decision | Requirements |
+|---|---|
+| DEC-01 Calculated balances | FR-015, FR-073, FR-075, FIN-018 |
+| DEC-02 Unified transactions | DR-004, FR-068–FR-071 |
+| DEC-03 Integer paise | DR-005, FIN-011 |
+| DEC-04 Payment methods | FR-009, FR-016, FR-017, FR-019, FR-072, DR-003 |
+| DEC-05 Account identity | FR-008, FR-074, DR-002 |
+| DEC-06 Deletion and validation | FR-028, FR-033, FR-038, FR-043, FR-055, DR-009 |
+| DEC-07 Borrowing and repayment | FR-047–FR-055, FIN-008 |
+| DEC-08 Credit-card accounting | FR-024–FR-028, FIN-002, FIN-006 |
+| DEC-09 Transfers | FR-040–FR-046, FIN-007 |
+| DEC-10 Deposits | FR-068–FR-071, FIN-019 |
+| DEC-11 Account deactivation | FR-014, FR-072 |
+| DEC-12 Opening balance | FR-013, FR-073 |
+| DEC-13 Categories | FR-039 |
+| DEC-14 Dates | FR-059, NFR-011 |
+| DEC-15 Authentication | FR-001, OOS-014 |
 
 ---
 
@@ -550,16 +589,18 @@ These were identified while reviewing the foundation material. **No foundation d
 
 | ID | Finding | Handling in this specification | Recommendation |
 |---|---|---|---|
-| CF-001 | The repository files named in the working instructions (`CLAUDE.md`, `AGENTS.md`, `README.md`, `raw/01-project-foundation/*`) were **not available** to the author. Sources actually used: the uploaded Project Overview v1.0, the Annexure I abstract text, and the Annexure II template text. | Requirements trace to those three sources. Repository rules in `CLAUDE.md`/`AGENTS.md` were not applied. | Re-check these documents against the repository files before approval. |
+| CF-001 | **Closed.** The repository files were not available when version 1.0 of this document was written. | They were reviewed on 20 November 2026 (`AGENTS.md`, `CLAUDE.md`, `README.md` and the foundation documents). The requirements files matched the approved text. | None. |
 | CF-002 | **Module count.** Overview §7.1 lists **seven** Semester 3 modules, with "Account transfers" as a module. The approved scope has **six** modules, with transfers as supporting functionality. | Six modules used; transfers retained as supporting functionality (FR-040–FR-046). No functionality is lost. | Update Overview §7.1 when convenient. |
 | CF-003 | **Account model.** Overview §8.2 lists "Cash, bank account, UPI, debit card and credit card" together as account/payment-method concepts and leaves the model open (§19.1, §19.2). The approved clarification chooses a hierarchical model. | Hierarchical model adopted (§3.2). This is a refinement consistent with Overview §8.2 and §17.3, not a contradiction. | Record in a decision log. |
 | CF-004 | **Balance formula.** Overview §12.1 gives Recorded balance = Opening balance + Credits − Debits for "an account". A Credit Card has no balance and does not debit the parent at purchase. | The formula is applied only to Parent Accounts; Credit Cards use FIN-002. | Add a note to Overview §12.1. |
-| CF-005 | **Liabilities.** Overview §8.6 treats only borrowed money as a liability. The approved clarification adds Credit Card dues as a second liability. Overview §19.2 left credit-card handling open. | Credit Card dues are included in Semester 3 as basic tracking (FR-024–FR-028). Advanced credit-card tracking stays in Semester 4. **This extends the previously approved six-module scope, so it needs explicit confirmation.** | Confirm that basic credit-card dues and bill payments are part of Semester 3. |
+| CF-005 | **Liabilities.** Overview §8.6 treats only borrowed money as a liability; credit-card dues are a second liability, and Overview §19.2 left credit-card handling open. | **Resolved by DEC-08**: basic credit-card dues and bill payments are part of Semester 3; interest, billing cycles, limits and fees are excluded. | None. |
 | CF-006 | **Annexure I and transfers.** Annexure I ¶1 mentions "transfers" and "outstanding liabilities" in the problem context, but ¶2–¶3 do not list transfers as a system function. | Transfers are supporting functionality, traceable to ¶1. | None. |
 | CF-007 | **Time field.** Annexure I ¶2 lists transaction "dates"; the approved scope and Overview §8.3 add time. | Both date and time are recorded. This is a small, compatible extension. | None. |
 | CF-008 | **Roadmap breadth.** The Semester 4 candidate list contains items not named in Overview §7.2/§14, such as daily statements and timelines, backup/restore, custom financial cycles and enhanced credit-card tracking. | They appear only as proposals in the roadmap. | Overview §7.2 states that the Semester 4 scope will be chosen later, so this is compatible. |
-| CF-009 | **Method list.** The scope notes list "Bank Transfer" as an example payment method, but the approved Parent Account clarification lists only UPI, Debit Card and Credit Card as linkable. | Raised as UD-005. | Decide before database design. |
-| CF-010 | **Privacy data.** Overview §8.2 suggests a label or last four digits. The approved clarification adds bank name and account owner name. | Compatible. Bank name and owner name are limited to what is stated; no account or card numbers are required (SEC-005). Last-four-digit storage is optional and undecided. | Decide during database design. |
+| CF-009 | **Method list.** The scope notes list "Bank Transfer" as an example payment method, but the first Parent Account clarification listed only UPI, Debit Card and Credit Card. | **Resolved by DEC-04**: `bank_transfer` is a supported method type. | None. |
+| CF-010 | **Privacy data.** Overview §8.2 suggests a label or last four digits. | Bank Name and last four digits identify bank accounts; owner name is optional (DEC-05, DEC-22). Full numbers are never stored (SEC-005). | None. |
+| CF-011 | **Deposits.** Annexure I and the Overview do not mention deposits. | Added by DEC-10 as supporting functionality; foundation documents unchanged. | Mention in the Overview when it is next revised. |
+| CF-012 | **"Cash deposit to bank" source.** Earlier wording raised a bank balance without lowering cash. | Superseded by DEC-19: require a Cash source and Bank target and move equal amounts. | None. |
 
 ---
 

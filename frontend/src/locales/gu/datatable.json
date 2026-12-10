@@ -1,0 +1,7 @@
+{
+  "search": "શોધો...",
+  "perPage": "{{count}} પ્રતિ પાનું",
+  "prev": "પાછળ",
+  "next": "આગળ",
+  "pageInfo": "પાનું {{page}} માંથી {{totalPages}}"
+}

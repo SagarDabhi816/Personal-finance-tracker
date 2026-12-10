@@ -1,0 +1,127 @@
+/* .loader-container{
+    width: 100%;
+    height: 100vh;
+}
+
+.loader {
+  width: 100px;
+  aspect-ratio: 1;
+  display: grid;
+  border: 4px solid #0000;
+  border-radius: 50%;
+  border-color: #ccc #0000;
+  animation: l16 1s infinite linear;
+}
+.loader::before,
+.loader::after {    
+  content: "";
+  grid-area: 1/1;
+  margin: 2px;
+  border: inherit;
+  border-radius: 50%;
+}
+.loader::before {
+  border-color: #D3AF37 #0000;
+  animation: inherit; 
+  animation-duration: .7s;
+  animation-direction: reverse;
+}
+.loader::after {
+  margin: 8px;
+}
+@keyframes l16 { 
+  100%{transform: rotate(1turn)}
+} */
+
+
+
+.loader-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-bg-canvas);
+}
+
+.route-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg-canvas) 88%,
+    transparent
+  );
+  backdrop-filter: blur(1px);
+}
+
+/* Minimal premium gold loader */
+.loader {
+  width: 90px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 35deg,
+    #d3af37 110deg,
+    #d3af37 150deg,
+    transparent 225deg,
+    transparent 360deg
+  );
+
+  /* Creates the thin ring */
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 0
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 0
+  );
+
+  animation: goldLoader 1.2s linear infinite;
+
+  /* Very subtle premium glow */
+  filter: drop-shadow(0 0 4px rgba(211, 175, 55, 0.18));
+}
+
+.loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.12) 120deg,
+    transparent 220deg
+  );
+
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 0
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 0
+  );
+}
+
+@keyframes goldLoader {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

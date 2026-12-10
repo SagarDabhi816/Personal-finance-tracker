@@ -1,0 +1,25 @@
+/* Ensure toast container is always on top - higher than modals */
+.toaster-container {
+  z-index: 2147483647 !important; /* Max 32-bit integer */
+  position: fixed !important;
+}
+
+/* Ensure individual toasts have high z-index */
+.Toastify__toast-container {
+  z-index: 2147483647 !important;
+  position: fixed !important;
+}
+
+.Toastify__toast {
+  z-index: 2147483647 !important;
+}
+
+/* Override any conflicting styles */
+.Toastify__toast--top-left,
+.Toastify__toast--top-center,
+.Toastify__toast--top-right,
+.Toastify__toast--bottom-left,
+.Toastify__toast--bottom-center,
+.Toastify__toast--bottom-right {
+  z-index: 2147483647 !important;
+}
