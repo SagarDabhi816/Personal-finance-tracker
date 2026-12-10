@@ -179,8 +179,6 @@ npm-debug.log*
 .DS_Store
 
 
-# Project Documentatiion
-
-Docs
-
+# Documentation (keep local, don't upload)
+/Docs/
 .claude
