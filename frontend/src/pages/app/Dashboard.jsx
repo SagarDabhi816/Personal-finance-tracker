@@ -35,6 +35,7 @@ import {
   localDateRangeToUtc,
   localMonthDateRange,
 } from "../../utils/localDateRange";
+import Button from "../../components/ui/button/Button";
 
 const currentMonthValue = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -236,23 +237,16 @@ const Dashboard = () => {
 
   return (
     <div
-      className="space-y-6 bg-[#FAF8FF] font-[Inter] text-[#131B2E] transition-colors duration-200 dark:bg-[#0E1323] dark:text-[#DEE1F9] motion-reduce:transition-none"
+      className="space-y-6 text-[#131B2E] transition-colors duration-200 dark:text-[#DEE1F9] motion-reduce:transition-none"
     >
       <PageMeta
         title="Dashboard | Finflow"
         description="Personal finance dashboard"
       />
 
-      <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+      <header className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#444652] dark:text-[#C5C5D6]"
-          >
-            <span>Finflow Core</span>
-            <ChevronRight aria-hidden="true" className="h-3 w-3" />
-            <span className="text-[#253C95] dark:text-[#B9C3FF]">Overview</span>
-          </nav>
+
           <h1 className="text-2xl font-bold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] sm:text-3xl">
             Financial Overview
           </h1>
@@ -261,7 +255,7 @@ const Dashboard = () => {
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-end gap-2">
+        <div className="flex min-w-0 flex-wrap items-end gap-2 ">
           <div
             aria-label="Dashboard date range"
             className="flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[#E2E7FF] p-1 dark:border dark:border-[#2D3A54]/60 dark:bg-[#25293A]"
@@ -313,16 +307,17 @@ const Dashboard = () => {
           </label>
 
           <div className="relative">
-            <button
+            <Button
               type="button"
               aria-controls="dashboard-transaction-choices"
               aria-expanded={showTransactionChoices}
               onClick={() => setShowTransactionChoices((current) => !current)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#253C95] px-4 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#3F55AE] active:scale-[0.98] dark:bg-[#B9C3FF] dark:text-[#00218C] dark:hover:bg-[#7088FE] dark:hover:text-white motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="inline-flex h-10 items-center gap-1 rounded-xl bg-[#253C95] px-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#3F55AE] active:scale-[0.98] dark:bg-[#B9C3FF] dark:text-[#00218C] dark:hover:bg-[#7088FE] dark:hover:text-white motion-reduce:transition-none motion-reduce:active:scale-100"
             >
-              <Plus aria-hidden="true" className="h-4 w-4" />
+              <Plus aria-hidden="true" className="h-3 w-3" />
               Add Transaction
-            </button>
+            </Button>
+
             <div
               id="dashboard-transaction-choices"
               role="menu"

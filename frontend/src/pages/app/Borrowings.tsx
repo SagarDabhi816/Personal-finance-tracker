@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import {
   ChartNoAxesColumnIncreasing,
   CircleCheck,
+  Edit,
   HandCoins,
   Landmark,
   Plus,
@@ -26,8 +27,9 @@ import {
   type DataTableMeta,
 } from "../../components/ui/table";
 import { TableRowActions, useTableRowActionsMenu } from "../../components/ui/table/TableRowActions";
-import { listAccounts } from "../../api/accounts";
+import { listAccounts } from "../../api/accounts.js";
 import { borrowingApi } from "../../api/borrowings";
+import { isValidNotFutureCalendarDate } from "../../utils/calendarDate.js";
 import { paiseFromRupees, formatPaiseAsRupees } from "../../utils/money";
 
 const EMPTY_META: DataTableMeta = {
@@ -308,7 +310,11 @@ const Borrowings = () => {
       }),
     date: Yup.string()
       .required("Date is required")
-      .max(localDateTime().date, "Date cannot be in the future"),
+      .test(
+        "not-future",
+        "Date cannot be in the future",
+        (value) => !value || isValidNotFutureCalendarDate(value, localDateTime().date),
+      ),
     time: Yup.string()
       .required("Time is required")
       .test("not-future", "Date and time cannot be in the future", function (value) {
@@ -538,10 +544,7 @@ const Borrowings = () => {
     <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 font-[Inter] md:-mx-5 md:-mt-[84px] md:px-5 md:pt-[84px] lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
       <div className="flex flex-col gap-4 py-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <div className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#253C95] dark:text-[#B9C3FF]">
-            <HandCoins aria-hidden="true" className="h-4 w-4" />
-            Liabilities &amp; Obligations
-          </div>
+         
           <h1 className="text-2xl font-semibold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] sm:text-3xl">
             Borrowed Money
           </h1>
@@ -549,13 +552,7 @@ const Borrowings = () => {
             Track personal loans, repayments, and outstanding liabilities.
           </p>
         </div>
-        <Button
-          startIcon={<Plus className="h-4 w-4" />}
-          onClick={openCreate}
-          className="h-10 shrink-0 px-4 py-2 text-[13px]"
-        >
-          Record Borrowing
-        </Button>
+       
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -671,9 +668,10 @@ const Borrowings = () => {
                 <Button
                   startIcon={<Plus className="h-4 w-4" />}
                   onClick={() => void openRepayment(activeBorrowing)}
-                  className="h-9 shrink-0 px-3 py-1.5 text-xs"
+                  className="h-9 shrink-0 px-3 py-1.5 text-xs dark:bg-[#25293A] dark:text-[#B9C3FF]"
                 >
-                  Record New Repayment
+                 Pay            {activeBorrowing.counterparty}
+
                 </Button>
               ) : null}
             </div>
@@ -1180,7 +1178,11 @@ const RepaymentModal = ({
       }),
     date: Yup.string()
       .required("Date is required")
-      .max(localDateTime().date, "Date cannot be in the future"),
+      .test(
+        "not-future",
+        "Date cannot be in the future",
+        (value) => !value || isValidNotFutureCalendarDate(value, localDateTime().date),
+      ),
     time: Yup.string()
       .required("Time is required")
       .test("not-future", "Date and time cannot be in the future", function (value) {

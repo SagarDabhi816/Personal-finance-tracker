@@ -199,7 +199,7 @@ const History = () => {
       header: "Type",
       sortable: true,
       cell: (record) => (
-        <Badge withDot color={typeBadge(record.type) as any}>
+        <Badge withDot className="capitalize" color={typeBadge(record.type) as any}>
           {typeLabel[record.type] || record.type.replace("_", " ")}
         </Badge>
       ),

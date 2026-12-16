@@ -15,6 +15,7 @@ import Deposits from "./pages/app/Deposits";
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './layout/AppLayout';
 import { Navigate } from "react-router-dom";
+import TransactionPage from "./pages/app/TransactionPage";
 
 
 function App() {
@@ -39,9 +40,12 @@ function App() {
         <Route path="expenses" element={<Expense />} />
         <Route path="card-payments" element={<CardPayments />} />
         <Route path="transfers" element={<Transfers />} />
-        <Route path="deposits" element={<Deposits />} />
         <Route path="borrowings" element={<Borrowings />} />
+        <Route path="deposits" element={<Deposits />} />
         <Route path="history" element={<History />} />
+                <Route path="trans" element={<TransactionPage />} />
+                <Route path="trans" element={<TransactionPage />} />
+
         {/* <Route path="transactions" element={<Transactions />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="settings" element={<Settings />} />

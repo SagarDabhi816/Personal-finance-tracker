@@ -28,9 +28,7 @@ const LayoutContent: React.FC = () => {
       <Backdrop />
       <div
         className={`flex min-h-screen w-full min-w-0 flex-1 flex-col ${
-          isExpanded
-            ? "lg:pl-[var(--sidebar-width)]"
-            : "lg:pl-[var(--sidebar-collapsed)]"
+          isExpanded ? "lg:pl-(--sidebar-width)" : "lg:pl-(--sidebar-collapsed)"
         }`}
       >
         <AppHeader />

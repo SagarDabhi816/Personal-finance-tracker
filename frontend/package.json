@@ -17,7 +17,7 @@
     "framer-motion": "^14.14.0",
     "i18next": "^27.2.3",
     "i18next-browser-languagedetector": "^8.3.1",
-    "lucide-react": "^1.76.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-helmet-async": "^3.1.0",

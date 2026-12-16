@@ -279,10 +279,10 @@ const Accounts = () => {
       <section className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-[30px] leading-[38px] font-bold tracking-[-0.02em] text-[#131B2E] dark:text-[#DEE1F9]">
+            <h1 className="text-[30px] leading-9.5 font-bold tracking-[-0.02em] text-[#131B2E] dark:text-[#DEE1F9]">
               Accounts
             </h1>
-            <span className="rounded-full bg-[#E2E7FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#253C95] dark:bg-[#25293A] dark:text-[#B9C3FF]">
+            <span className="rounded-full  bg-[#E2E7FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#253C95] dark:bg-[#25293A] dark:text-[#B9C3FF]">
               Finflow Ledger
             </span>
           </div>
@@ -403,7 +403,7 @@ const Accounts = () => {
                         </div>
                         <div className="flex flex-col min-w-0">
                           <span
-                            className={`text-sm font-bold leading-tight truncate max-w-[140px] ${
+                            className={`text-sm font-bold leading-tight truncate max-w-35 ${
                               isSelected
                                 ? "text-[#131B2E] dark:text-[#DEE1F9]"
                                 : "text-[#131B2E] transition-colors group-hover:text-[#253C95] dark:text-[#DEE1F9] dark:group-hover:text-[#B9C3FF]"
@@ -487,7 +487,7 @@ const Accounts = () => {
         onClose={() => setCreateOpen(false)}
         closeOnOutsideClick
         closeOnEscape
-        className="!max-w-xl !rounded-xl dark:!border-[#444653]/40 dark:!bg-[#1A1F30]"
+        className="max-w-xl! rounded-xl! dark:border-[#444653]/40! dark:bg-[#1A1F30]!"
       >
         <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6">
           <div className="mb-5 border-b border-[#C5C5D4]/40 pb-4 dark:border-[#444653]/40">
@@ -649,14 +649,14 @@ const Accounts = () => {
                     variant="secondary"
                     onClick={() => setCreateOpen(false)}
                     disabled={isSubmitting}
-                    className="dark:!border-[#444653]/30 dark:!bg-[#25293A] dark:hover:!bg-[#2F3446]"
+                    className="dark:border-[#444653]/30! dark:bg-[#25293A] dark:hover:bg-[#2F3446]!"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
                     loading={isSubmitting}
-                    className="!bg-[#3F55AE] !text-white hover:!bg-[#253C95] dark:!bg-[#7088FE] dark:!text-[#001C7B] dark:hover:!bg-[#B9C3FF] dark:hover:!text-[#00218C]"
+                    className="bg-[#3F55AE]! !text-white hover:!bg-[#253C95] dark:!bg-[#7088FE] dark:!text-[#001C7B] dark:hover:!bg-[#B9C3FF] dark:hover:!text-[#00218C]"
                   >
                     Save Account
                   </Button>
@@ -1228,9 +1228,7 @@ const PaymentMethods = ({ account, methods, onChanged, onStatus }) => {
                       <div className="flex items-center gap-3 min-w-0">
                         {/* Icon chip */}
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#C5C5D4]/20 bg-white text-[#253C95] dark:border-[#2D3A54]/40 dark:bg-[#080D1D] dark:text-[#B9C3FF]">
-                          <span
-                            className="material-symbols-outlined text-[20px]"
-                          >
+                          <span className="material-symbols-outlined text-[20px]">
                             {meta.icon}
                           </span>
                         </div>

@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap")
-layer(base);
+/* @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap")
+layer(base); */
 
 @import "tailwindcss";
 
@@ -142,7 +142,7 @@ body {
   --color-accent-subtle: rgba(212, 175, 55, 0.15);
 
   /* Warm immersive surfaces (aligned with auth) */
-  --color-bg-canvas: #F7F5FC;
+  /* --color-bg-canvas: #F7F5FC; */
   --color-bg-card: rgba(255, 255, 255, 0.82);
   --color-bg-elevated: #ffffff;
   --color-bg-sidebar: #faf7f1;
@@ -159,13 +159,13 @@ body {
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
-  --sidebar-width: 260px;
-  --sidebar-collapsed: 72px;
+  --sidebar-width: 220px;
+  --sidebar-collapsed: 62px;
   --header-height: 60px;
 }
 
 .dark {
-  --color-bg-canvas: #070a10;
+  --color-bg-canvas: #0E1323;
   --color-bg-card: rgba(17, 23, 38, 0.82);
   --color-bg-elevated: #182032;
   --color-bg-sidebar: #0a0e16;
@@ -180,11 +180,11 @@ body {
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
-  --font-display: Roboto, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "gilroy", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "gilroy", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "gilroy", ui-monospace, monospace;
   /* Legacy alias used across the app */
-  --font-outfit: Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: "gilroy", ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-2xsm: 375px;
   --breakpoint-xsm: 425px;
@@ -214,7 +214,7 @@ body {
   h1,
   h2,
   .font-display {
-    font-family: var(--font-display);
+    font-family: "gilroy";
     letter-spacing: -0.02em;
   }
 

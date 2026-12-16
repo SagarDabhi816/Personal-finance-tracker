@@ -97,7 +97,8 @@ export default function CardPayments() {
     } catch (error) {
       if (isCancelled?.()) return;
       showToast({
-        message: error.response?.data?.message || "Unable to load card payments",
+        message:
+          error.response?.data?.message || "Unable to load card payments",
         type: "error",
       });
       setRecords([]);
@@ -172,7 +173,8 @@ export default function CardPayments() {
       await loadPayments();
     } catch (error) {
       showToast({
-        message: error.response?.data?.message || "Unable to delete card payment",
+        message:
+          error.response?.data?.message || "Unable to delete card payment",
         type: "error",
       });
     }
@@ -251,7 +253,7 @@ export default function CardPayments() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
+          <h1 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
             Credit Card Payments
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
@@ -328,7 +330,10 @@ export default function CardPayments() {
                 showToast({ message: "Card payment updated", type: "success" });
               } else {
                 await cardPaymentApi.create(input);
-                showToast({ message: "Card payment recorded", type: "success" });
+                showToast({
+                  message: "Card payment recorded",
+                  type: "success",
+                });
               }
               resetForm();
               setEditing(null);

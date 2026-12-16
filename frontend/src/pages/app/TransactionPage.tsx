@@ -14,7 +14,10 @@ import {
   type DataTableColumn,
   type DataTableMeta,
 } from "../../components/ui/table";
-import { TableRowActions, useTableRowActionsMenu } from "../../components/ui/table/TableRowActions";
+import {
+  TableRowActions,
+  useTableRowActionsMenu,
+} from "../../components/ui/table/TableRowActions";
 import { listAccounts } from "../../api/accounts";
 import { listPaymentMethods } from "../../api/paymentMethods";
 import {
@@ -25,6 +28,7 @@ import {
 import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money";
 import type { Account, PaymentMethod } from "../../types/account";
 import { Edit, Eye, Trash2, Plus } from "lucide-react";
+import PageMeta from "../../components/common/PageMeta";
 
 interface Props {
   kind: "income" | "expense";
@@ -108,8 +112,7 @@ const accountLabel = (account: TransactionRecord["accountId"]) =>
 export default function TransactionPage({ kind }: Props) {
   const api = kind === "income" ? incomeApi : expenseApi;
   const title = kind === "income" ? "Income" : "Expenses";
-  const categories =
-    kind === "income" ? incomeCategories : expenseCategories;
+  const categories = kind === "income" ? incomeCategories : expenseCategories;
   const table = useServerDataTable({
     initialLimit: 10,
     initialSortBy: "occurredAt",
@@ -146,8 +149,7 @@ export default function TransactionPage({ kind }: Props) {
       if (isCancelled?.()) return;
       showToast({
         message:
-          error.response?.data?.message ||
-          `Unable to load ${kind} records`,
+          error.response?.data?.message || `Unable to load ${kind} records`,
         type: "error",
       });
       setRecords([]);
@@ -367,7 +369,7 @@ export default function TransactionPage({ kind }: Props) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight">
             {title}
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
@@ -590,7 +592,11 @@ export default function TransactionPage({ kind }: Props) {
               </div>
             </dl>
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" onClick={() => setDetails(null)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setDetails(null)}
+              >
                 Close
               </Button>
             </div>

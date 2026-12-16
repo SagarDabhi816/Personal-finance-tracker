@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Menu, UserRound, X } from "lucide-react";
+import {
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserRound,
+  X,
+} from "lucide-react";
 import api from "../api/axios";
 import { useAuth } from "../context/authStore";
 import { useSidebar } from "../context/SidebarContext";
 import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
 
 const AppHeader: React.FC = () => {
-  const { isExpanded, isMobileOpen, toggleSidebar } = useSidebar();
+  const { isExpanded, isMobileOpen, toggleSidebar, toggleDesktopSidebar } =
+    useSidebar();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [userOpen, setUserOpen] = useState(false);
@@ -29,26 +37,50 @@ const AppHeader: React.FC = () => {
     <header
       className={`fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-[#DAE2FD] bg-white/90 px-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl transition-[background-color,border-color,left] duration-200 dark:border-[#2D3A54] dark:bg-[#080D1D]/90 lg:px-8 ${
         isExpanded
-          ? "lg:left-[var(--sidebar-width)]"
-          : "lg:left-[var(--sidebar-collapsed)]"
+          ? "lg:left-(--sidebar-width)"
+          : "lg:left-(--sidebar-collapsed)"
       }`}
     >
       <div className="flex min-w-0 items-center">
         <button
           type="button"
+          onClick={toggleDesktopSidebar}
+          className={`hidden size-8 shrink-0 items-center justify-center rounded-lg text-[#444652] transition-colors hover:bg-[#F2F3FF] hover:text-[#131B2E] dark:text-[#DEE1F9] dark:hover:bg-[#25293A] dark:hover:text-white lg:flex ${
+            isExpanded ? "" : "lg:mx-auto lg:size-6"
+          }`}
+          aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+          aria-expanded={isExpanded}
+          title={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+        >
+          {isExpanded ? (
+            <PanelLeftClose className="size-6" />
+          ) : (
+            <PanelLeftOpen className="size-6" />
+          )}
+        </button>
+        <button
+          type="button"
           onClick={toggleSidebar}
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-[#444652] transition-colors hover:bg-[#E2E7FF] hover:text-[#131B2E] dark:text-[#DEE1F9] dark:hover:bg-[#25293A] dark:hover:text-white lg:hidden"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#444652] transition-colors hover:bg-[#E2E7FF] hover:text-[#131B2E] dark:text-[#DEE1F9] dark:hover:bg-[#25293A] dark:hover:text-white lg:hidden"
           aria-label={isMobileOpen ? "Close sidebar" : "Open sidebar"}
           aria-expanded={isMobileOpen}
         >
-          {isMobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          {isMobileOpen ? (
+            <X className="size-5" />
+          ) : (
+            <Menu className="size-5" />
+          )}
         </button>
       </div>
+
       <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">
         <div className="flex items-center">
           <ThemeToggleButton />
         </div>
-        <div className="h-6 w-px bg-[#DAE2FD] dark:bg-[#2D3A54]" aria-hidden="true" />
+        <div
+          className="h-6 w-px bg-[#DAE2FD] dark:bg-[#2D3A54]"
+          aria-hidden="true"
+        />
         <div className="relative">
           <button
             type="button"
@@ -60,7 +92,9 @@ const AppHeader: React.FC = () => {
             <span className="flex size-8 items-center justify-center rounded-full bg-[#DDE1FF] text-sm font-semibold text-[#253C95] dark:bg-[#1A2238] dark:text-[#DEE1F9]">
               {initial}
             </span>
-            <span className="hidden max-w-40 truncate sm:block">{userName}</span>
+            <span className="hidden max-w-40 truncate sm:block">
+              {userName}
+            </span>
           </button>
           {userOpen && (
             <div

@@ -489,7 +489,7 @@ export default function ResetPassword() {
                   {/* ---------------------------------------------------- */}
                   {/* Trust credentials bar — same as Login               */}
                   {/* ---------------------------------------------------- */}
-                  <div
+                  {/* <div
                     className="mt-8 flex items-center justify-between rounded-xl px-4 py-3"
                     style={{ background: C.surfaceContainerLow }}
                   >
@@ -532,7 +532,7 @@ export default function ResetPassword() {
                       </span>
                       <span>Secure HTTPS Connection</span>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* ---------------------------------------------------- */}
                   {/* Back-to-login navigation                               */}

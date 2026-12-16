@@ -9,6 +9,7 @@ import { showToast } from "../components/toaster/Toaster";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
 import finflowLogo from "../assets/logo/Mainlogo.png";
+import AuthPageHeader from "../components/auth/AuthPageHeader.tsx";
 
 // ---------------------------------------------------------------------------
 // Yup validation schema (matches existing auth requirements)
@@ -163,7 +164,7 @@ const Login = () => {
           className="relative z-10 flex min-h-screen flex-col justify-between"
           style={{ padding: "clamp(1rem, 3vw, 2rem)" }}
         >
-          {/* <AuthPageHeader /> */}
+          <AuthPageHeader />
 
           {/* ---- Main ---------------------------------------------------- */}
           <main className="flex flex-1 w-full items-center justify-center py-2">
@@ -598,7 +599,7 @@ const Login = () => {
                   {/* ------------------------------------------------------ */}
                   {/* Trust credentials bar                                    */}
                   {/* ------------------------------------------------------ */}
-                  <div
+                  {/* <div
                     className="mt-8 flex items-center justify-between rounded-xl px-4 py-3"
                     style={{ background: C.surfaceContainerLow }}
                   >
@@ -645,7 +646,7 @@ const Login = () => {
                       </span>
                       <span>Secure HTTPS Connection</span>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* ------------------------------------------------------ */}
                   {/* Registration link                                        */}

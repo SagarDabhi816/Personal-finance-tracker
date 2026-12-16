@@ -441,7 +441,7 @@ export default function ForgotPassword() {
                   {/* ---------------------------------------------------- */}
                   {/* Trust credentials bar — same as Login / ResetPassword */}
                   {/* ---------------------------------------------------- */}
-                  <div
+                  {/* <div
                     className="mt-8 flex items-center justify-between rounded-xl px-4 py-3"
                     style={{ background: C.surfaceContainerLow }}
                   >
@@ -480,7 +480,7 @@ export default function ForgotPassword() {
                       </span>
                       <span>Secure HTTPS Connection</span>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* ---------------------------------------------------- */}
                   {/* Back-to-login navigation                               */}
