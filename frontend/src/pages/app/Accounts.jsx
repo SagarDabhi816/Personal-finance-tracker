@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import { StatusBadge } from "../../components/StatusBadge";
-import FormikInput from "../../components/form/formik/FormikInput";
-import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money";
+import { StatusBadge } from "../../components/StatusBadge.tsx";
+import FormikInput from "../../components/form/formik/FormikInput.tsx";
+import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money.ts";
 import {
   createAccount,
   deactivateAccount,
@@ -11,19 +11,19 @@ import {
   listAccounts,
   reactivateAccount,
   updateAccount,
-} from "../../api/accounts";
+} from "../../api/accounts.ts";
 import {
   createPaymentMethod,
   deactivatePaymentMethod,
   reactivatePaymentMethod,
   updatePaymentMethod,
-} from "../../api/paymentMethods";
+} from "../../api/paymentMethods.js";
 import PageMeta from "../../components/common/PageMeta.tsx";
-import EmptyState from "../../components/common/EmptyState";
-import SkeletonLoader from "../../components/common/SkeletonLoader";
-import Button from "../../components/ui/button/Button";
-import { Modal } from "../../components/ui/modal";
-import { showToast } from "../../components/toaster/Toaster";
+import EmptyState from "../../components/common/EmptyState.tsx";
+import SkeletonLoader from "../../components/common/SkeletonLoader.tsx";
+import Button from "../../components/ui/button/Button.tsx";
+import { Modal } from "../../components/ui/modal/index.tsx";
+import { showToast } from "../../components/toaster/Toaster.tsx";
 import { Banknote, Ellipsis, Landmark } from "lucide-react";
 
 // ─── Validation Schemas ──────────────────────────────────────────────────────
@@ -656,7 +656,7 @@ const Accounts = () => {
                   <Button
                     type="submit"
                     loading={isSubmitting}
-                    className="bg-[#3F55AE]! !text-white hover:!bg-[#253C95] dark:!bg-[#7088FE] dark:!text-[#001C7B] dark:hover:!bg-[#B9C3FF] dark:hover:!text-[#00218C]"
+                    className="bg-[#3F55AE]! text-white! hover:bg-[#253C95]! dark:bg-[#7088FE]! dark:text-[#001C7B]! dark:hover:bg-[#B9C3FF]! dark:hover:text-[#00218C]!"
                   >
                     Save Account
                   </Button>

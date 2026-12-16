@@ -22,6 +22,7 @@ import { listAccounts } from "../../api/accounts";
 import { listPaymentMethods } from "../../api/paymentMethods";
 import { cardPaymentApi, type CardPaymentRecord } from "../../api/cardPayments";
 import type { Account, PaymentMethod } from "../../types/account";
+import { getApiErrorMessage } from "../../utils/apiError";
 import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money";
 
 interface FormValues {
@@ -80,8 +81,7 @@ export default function CardPayments() {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          "Unable to load account and card options",
+          getApiErrorMessage(error, "Unable to load account and card options"),
         type: "error",
       });
     }
@@ -98,7 +98,7 @@ export default function CardPayments() {
       if (isCancelled?.()) return;
       showToast({
         message:
-          error.response?.data?.message || "Unable to load card payments",
+          getApiErrorMessage(error, "Unable to load card payments"),
         type: "error",
       });
       setRecords([]);
@@ -174,7 +174,7 @@ export default function CardPayments() {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message || "Unable to delete card payment",
+          getApiErrorMessage(error, "Unable to delete card payment"),
         type: "error",
       });
     }
@@ -343,8 +343,7 @@ export default function CardPayments() {
             } catch (error) {
               showToast({
                 message:
-                  error.response?.data?.message ||
-                  "Unable to save card payment",
+                  getApiErrorMessage(error, "Unable to save card payment"),
                 type: "error",
               });
             } finally {

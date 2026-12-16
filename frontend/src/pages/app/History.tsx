@@ -15,6 +15,7 @@ import { listAccounts } from "../../api/accounts";
 import { dashboardApi } from "../../api/dashboard";
 import { formatPaiseAsRupees } from "../../utils/money";
 import { localDateRangeToUtc } from "../../utils/localDateRange";
+import { getApiErrorMessage } from "../../utils/apiError";
 import type { Account } from "../../types/account";
 
 const EMPTY_META: DataTableMeta = {
@@ -118,7 +119,7 @@ const History = () => {
         if (!cancelled) {
           showToast({
             message:
-              error.response?.data?.message || "Unable to load account filters",
+              getApiErrorMessage(error, "Unable to load account filters"),
             type: "error",
           });
         }
@@ -152,8 +153,7 @@ const History = () => {
         if (!cancelled) {
           showToast({
             message:
-              error.response?.data?.message ||
-              "Unable to load transaction history",
+              getApiErrorMessage(error, "Unable to load transaction history"),
             type: "error",
           });
           setItems([]);
@@ -175,8 +175,7 @@ const History = () => {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          "Unable to load transaction details",
+          getApiErrorMessage(error, "Unable to load transaction details"),
         type: "error",
       });
     }
@@ -292,7 +291,7 @@ const History = () => {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text-primary)]">
+          <h1 className="text-2xl font-bold text-(--color-text-primary)">
             Transaction History
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
@@ -446,9 +445,9 @@ const History = () => {
 };
 
 const Detail = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg border border-[var(--color-border)] p-3">
-    <dt className="text-sm text-[var(--color-text-secondary)]">{label}</dt>
-    <dd className="mt-1 break-words font-semibold">{value}</dd>
+  <div className="rounded-lg border border-(--color-border) p-3">
+    <dt className="text-sm text-(--color-text-secondary)">{label}</dt>
+    <dd className="mt-1 wrap-break-word font-semibold">{value}</dd>
   </div>
 );
 

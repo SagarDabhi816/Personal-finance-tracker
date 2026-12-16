@@ -27,10 +27,12 @@ import {
   type DataTableMeta,
 } from "../../components/ui/table";
 import { TableRowActions, useTableRowActionsMenu } from "../../components/ui/table/TableRowActions";
-import { listAccounts } from "../../api/accounts.js";
+import { listAccounts } from "../../api/accounts";
 import { borrowingApi } from "../../api/borrowings";
+import { getApiErrorMessage } from "../../utils/apiError";
 import { isValidNotFutureCalendarDate } from "../../utils/calendarDate.js";
 import { paiseFromRupees, formatPaiseAsRupees } from "../../utils/money";
+import type { Account } from "../../types/account";
 
 const EMPTY_META: DataTableMeta = {
   page: 1,
@@ -43,6 +45,30 @@ const EMPTY_SUMMARY = {
   totalRepaidPaise: 0,
   totalOutstandingPaise: 0,
 };
+
+interface BorrowingRecord {
+  _id: string;
+  counterparty: string;
+  occurredAt: string;
+  outstandingPaise: number;
+}
+
+interface RepaymentRecord {
+  _id: string;
+  amountPaise: number;
+  occurredAt: string;
+  accountId?: string | { _id: string } | null;
+  notes?: string;
+}
+
+interface RepaymentModalProps {
+  open: boolean;
+  borrowing: BorrowingRecord | null;
+  repayment: RepaymentRecord | null;
+  accounts: Account[];
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}
 
 const localDateTime = (value?: string) => {
   if (!value) {
@@ -99,7 +125,7 @@ const Borrowings = () => {
   const [meta, setMeta] = useState<DataTableMeta>(EMPTY_META);
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [loading, setLoading] = useState(true);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [repaymentOpen, setRepaymentOpen] = useState(false);
   const [editing, setEditing] = useState<any | null>(null);
@@ -121,7 +147,7 @@ const Borrowings = () => {
       setSummary(response.data.summary || EMPTY_SUMMARY);
     } catch (error) {
       showToast({
-        message: error.response?.data?.message || "Unable to load borrowings",
+        message: getApiErrorMessage(error, "Unable to load borrowings"),
         type: "error",
       });
       setItems([]);
@@ -135,12 +161,10 @@ const Borrowings = () => {
   const loadAccounts = async () => {
     try {
       const response = await listAccounts();
-      setAccounts(
-        response.data.items.filter((account: any) => account.isActive),
-      );
+      setAccounts(response.data.items.filter((account) => account.isActive));
     } catch (error) {
       showToast({
-        message: error.response?.data?.message || "Unable to load accounts",
+        message: getApiErrorMessage(error, "Unable to load accounts"),
         type: "error",
       });
     }
@@ -165,7 +189,7 @@ const Borrowings = () => {
         if (!cancelled) {
           showToast({
             message:
-              error.response?.data?.message || "Unable to load borrowings",
+              getApiErrorMessage(error, "Unable to load borrowings"),
             type: "error",
           });
         }
@@ -197,7 +221,7 @@ const Borrowings = () => {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message || "Unable to load borrowing details",
+          getApiErrorMessage(error, "Unable to load borrowing details"),
         type: "error",
       });
     }
@@ -249,7 +273,7 @@ const Borrowings = () => {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message || "Unable to delete repayment",
+          getApiErrorMessage(error, "Unable to delete repayment"),
         type: "error",
       });
     }
@@ -265,7 +289,7 @@ const Borrowings = () => {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message || "Unable to delete borrowing",
+          getApiErrorMessage(error, "Unable to delete borrowing"),
         type: "error",
       });
     }
@@ -366,7 +390,7 @@ const Borrowings = () => {
                 {row.counterparty}
               </button>
               {row.notes ? (
-                <span className="max-w-[220px] truncate text-xs text-[#757683] dark:text-[#8F909F]">
+                <span className="max-w-55 truncate text-xs text-[#757683] dark:text-[#8F909F]">
                   {row.notes}
                 </span>
               ) : null}
@@ -434,7 +458,7 @@ const Borrowings = () => {
               : "bg-[#00696B] dark:bg-[#44E2CD]";
 
         return (
-          <div className="flex min-w-[120px] flex-col gap-1">
+          <div className="flex min-w-30 flex-col gap-1">
             <div className="flex justify-between gap-2 text-[11px] text-[#757683] dark:text-[#8F909F]">
               <span className="font-semibold text-[#253C95] dark:text-[#B9C3FF]">
                 {percent}%
@@ -541,7 +565,7 @@ const Borrowings = () => {
   );
 
   return (
-    <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 font-[Inter] md:-mx-5 md:-mt-[84px] md:px-5 md:pt-[84px] lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
+    <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 font-[Inter] md:-mx-5 md:-mt-21 md:px-5 md:pt-21 lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
       <div className="flex flex-col gap-4 py-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
          
@@ -746,7 +770,7 @@ const Borrowings = () => {
                 </p>
               ) : (
                 <div className="overflow-x-auto rounded-lg bg-[#F2F3FF] dark:bg-[#161B2B]">
-                  <table className="min-w-[680px] w-full text-left text-xs">
+                  <table className="min-w-170 w-full text-left text-xs">
                     <thead className="bg-[#E2E7FF]/70 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#757683] dark:bg-[#25293A] dark:text-[#8F909F]">
                       <tr>
                         <th className="px-3 py-2.5">Repayment Date</th>
@@ -878,8 +902,13 @@ const Borrowings = () => {
           validationSchema={borrowingSchema}
           validateOnBlur
           validateOnChange={false}
-          onSubmit={async (values, { setSubmitting, resetForm }) => {
+          onSubmit={async (values, { setSubmitting, setFieldError, resetForm }) => {
             const amountPaise = paiseFromRupees(values.amount);
+            if (amountPaise === null) {
+              setFieldError("amount", "Enter a valid positive amount");
+              setSubmitting(false);
+              return;
+            }
             try {
               const payload = {
                 counterparty: values.counterparty,
@@ -902,8 +931,7 @@ const Borrowings = () => {
             } catch (error) {
               showToast({
                 message:
-                  error.response?.data?.message ||
-                  "Unable to save borrowing",
+                  getApiErrorMessage(error, "Unable to save borrowing"),
                 type: "error",
               });
             } finally {
@@ -1160,7 +1188,7 @@ const RepaymentModal = ({
   accounts,
   onClose,
   onSaved,
-}) => {
+}: RepaymentModalProps) => {
   if (!borrowing) return null;
   const dateTime = localDateTime(repayment?.occurredAt);
   const outstandingPaise =
@@ -1226,8 +1254,16 @@ const RepaymentModal = ({
         validationSchema={schema}
         validateOnBlur
         validateOnChange={false}
-        onSubmit={async (values, { setSubmitting, resetForm }) => {
+        onSubmit={async (
+          values,
+          { setSubmitting, setFieldError, resetForm },
+        ) => {
           const amountPaise = paiseFromRupees(values.amount);
+          if (amountPaise === null) {
+            setFieldError("amount", "Enter a valid positive amount");
+            setSubmitting(false);
+            return;
+          }
           try {
             const payload = {
               borrowingId: borrowing._id,
@@ -1253,8 +1289,7 @@ const RepaymentModal = ({
           } catch (error) {
             showToast({
               message:
-                error.response?.data?.message ||
-                "Unable to record repayment",
+                getApiErrorMessage(error, "Unable to record repayment"),
               type: "error",
             });
           } finally {

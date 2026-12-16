@@ -27,6 +27,7 @@ import {
   type MovementRecord,
 } from "../../api/transactions";
 import type { Account } from "../../types/account";
+import { getApiErrorMessage } from "../../utils/apiError";
 import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money";
 
 type MovementKind = "transfer" | "deposit";
@@ -118,7 +119,7 @@ const AccountMovements = ({ kind }: Props) => {
       if (isCancelled?.()) return;
       showToast({
         message:
-          error.response?.data?.message || `Unable to load ${title.toLowerCase()}`,
+          getApiErrorMessage(error, `Unable to load ${title.toLowerCase()}`),
         type: "error",
       });
       setRecords([]);
@@ -209,8 +210,10 @@ const AccountMovements = ({ kind }: Props) => {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          `Unable to delete ${title.toLowerCase().slice(0, -1)}`,
+          getApiErrorMessage(
+            error,
+            `Unable to delete ${title.toLowerCase().slice(0, -1)}`,
+          ),
         type: "error",
       });
     }
@@ -377,7 +380,7 @@ const AccountMovements = ({ kind }: Props) => {
             } catch (error) {
               showToast({
                 message:
-                  error.response?.data?.message || `Unable to save ${kind}`,
+                  getApiErrorMessage(error, `Unable to save ${kind}`),
                 type: "error",
               });
             } finally {

@@ -27,8 +27,10 @@ import {
 } from "../../api/transactions";
 import { formatPaiseAsRupees, paiseFromRupees } from "../../utils/money";
 import type { Account, PaymentMethod } from "../../types/account";
+
 import { Edit, Eye, Trash2, Plus } from "lucide-react";
 import PageMeta from "../../components/common/PageMeta";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 interface Props {
   kind: "income" | "expense";
@@ -149,7 +151,7 @@ export default function TransactionPage({ kind }: Props) {
       if (isCancelled?.()) return;
       showToast({
         message:
-          error.response?.data?.message || `Unable to load ${kind} records`,
+          getApiErrorMessage(error, `Unable to load ${kind} records`),
         type: "error",
       });
       setRecords([]);
@@ -170,8 +172,10 @@ export default function TransactionPage({ kind }: Props) {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          "Unable to load account and payment method options",
+          getApiErrorMessage(
+            error,
+            "Unable to load account and payment method options",
+          ),
         type: "error",
       });
     }
@@ -270,8 +274,7 @@ export default function TransactionPage({ kind }: Props) {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          `Unable to delete ${kind.toLowerCase()}`,
+          getApiErrorMessage(error, `Unable to delete ${kind.toLowerCase()}`),
         type: "error",
       });
     }
@@ -284,8 +287,10 @@ export default function TransactionPage({ kind }: Props) {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message ||
-          `Unable to load ${kind.toLowerCase()} details`,
+          getApiErrorMessage(
+            error,
+            `Unable to load ${kind.toLowerCase()} details`,
+          ),
         type: "error",
       });
     }
@@ -369,10 +374,10 @@ export default function TransactionPage({ kind }: Props) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-(--color-text-primary) tracking-tight">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          <p className="mt-1 text-sm text-(--color-text-secondary)">
             Record and manage {kind} transactions.
           </p>
         </div>
@@ -419,6 +424,10 @@ export default function TransactionPage({ kind }: Props) {
           validateOnChange={false}
           onSubmit={async (values, { setSubmitting, resetForm }) => {
             const amountPaise = paiseFromRupees(values.amount);
+            if (amountPaise === null) {
+              setSubmitting(false);
+              return;
+            }
             try {
               const input = {
                 amountPaise,
@@ -442,8 +451,10 @@ export default function TransactionPage({ kind }: Props) {
             } catch (error) {
               showToast({
                 message:
-                  error.response?.data?.message ||
-                  `Unable to save ${kind.toLowerCase()}`,
+                  getApiErrorMessage(
+                    error,
+                    `Unable to save ${kind.toLowerCase()}`,
+                  ),
                 type: "error",
               });
             } finally {
