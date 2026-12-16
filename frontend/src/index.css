@@ -1,12 +1,11 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap")
-layer(base); */
-
 @import "tailwindcss";
 
 @font-face {
   font-family: "gilroy";
-  src: url("./assets/fonts/Gilroy-Medium.e7e7c091.ttf") format("truetype");
-  font-weight: 400;
+  src: url("./assets/fonts/Gilroy-Medium.e7e7c091.woff2") format("woff2");
+  font-weight: 500; /* variable font */
+  font-display: swap;
+  unicode-range: U+0000-00FF;
 }
 
 body {
@@ -15,129 +14,13 @@ body {
   overscroll-behavior-y: contain;
 }
 
-/* SweetAlert2 Global Admin Theming */
-.swal2-container {
-  z-index: 1000000 !important;
-  backdrop-filter: blur(4px);
-}
-
-.swal2-popup {
-  border-radius: 1rem !important;
-  font-family: inherit !important;
-  padding: 1.5rem !important;
-}
-
-:root:not(.dark) .swal2-popup {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
-  box-shadow:
-    0 20px 25px -5px rgb(0 0 0 / 0.1),
-    0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
-}
-
-:root:not(.dark) .swal2-title {
-  color: #0f172a !important;
-  font-size: 1.125rem !important;
-  font-weight: 600 !important;
-}
-
-:root:not(.dark) .swal2-html-container {
-  color: #475569 !important;
-  font-size: 0.875rem !important;
-}
-
-.dark .swal2-popup {
-  background: #182032 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #ffffff !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
-}
-
-.dark .swal2-title {
-  color: #ffffff !important;
-  font-size: 1.125rem !important;
-  font-weight: 600 !important;
-}
-
-.dark .swal2-html-container {
-  color: #cbd5e1 !important;
-  font-size: 0.875rem !important;
-}
-
-.dark .swal2-icon.swal2-error {
-  border-color: #ef4444 !important;
-  color: #ef4444 !important;
-}
-
-.dark .swal2-icon.swal2-warning {
-  border-color: #f59e0b !important;
-  color: #f59e0b !important;
-}
-
-.dark .swal2-icon.swal2-success {
-  border-color: #22c55e !important;
-  color: #22c55e !important;
-}
-
-.dark .swal2-icon.swal2-info {
-  border-color: #3b82f6 !important;
-  color: #3b82f6 !important;
-}
-
-.dark .swal2-icon.swal2-question {
-  border-color: #87adbd !important;
-  color: #87adbd !important;
-}
-
-.dark .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
-  background-color: #ef4444 !important;
-}
-
-.dark .swal2-icon.swal2-error .swal2-error-ring {
-  border-color: rgba(239, 68, 68, 0.2) !important;
-}
-
-.swal2-actions {
-  gap: 0.75rem !important;
-  margin-top: 1.25rem !important;
-}
-
-.swal2-styled.swal2-confirm {
-  border-radius: 0.75rem !important;
-  font-weight: 700 !important;
-  padding: 0.625rem 1.5rem !important;
-  font-size: 0.875rem !important;
-  transition: all 0.15s ease-in-out !important;
-}
-
-.swal2-styled.swal2-cancel {
-  border-radius: 0.75rem !important;
-  font-weight: 600 !important;
-  padding: 0.625rem 1.5rem !important;
-  font-size: 0.875rem !important;
-  transition: all 0.15s ease-in-out !important;
-}
-
-.dark .swal2-styled.swal2-cancel {
-  background-color: #1e293b !important;
-  color: #cbd5e1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-:root:not(.dark) .swal2-styled.swal2-cancel {
-  background-color: #f1f5f9 !important;
-  color: #334155 !important;
-  border: 1px solid #e2e8f0 !important;
-}
-
 .Toastify__toast-container {
   z-index: 110000 !important;
 }
 
 :root {
   /* Dynamic Centralized Primary Accent System (Default Gold) */
- 
+
   --color-accent-text: #241320;
   --color-accent-subtle: rgba(212, 175, 55, 0.15);
 
@@ -165,7 +48,7 @@ body {
 }
 
 .dark {
-  --color-bg-canvas: #0E1323;
+  --color-bg-canvas: #0e1323;
   --color-bg-card: rgba(17, 23, 38, 0.82);
   --color-bg-elevated: #182032;
   --color-bg-sidebar: #0a0e16;
@@ -234,37 +117,6 @@ body {
   }
 }
 
-/* Premium Enterprise Utility Classes */
-.bg-theme-canvas {
-  background-color: var(--color-bg-canvas);
-}
-.bg-theme-card {
-  background-color: var(--color-bg-card);
-}
-.bg-theme-elevated {
-  background-color: var(--color-bg-elevated);
-}
-
-.border-theme {
-  border-color: var(--color-border);
-}
-.divider-theme {
-  border-color: var(--color-divider);
-}
-
-.text-theme-primary {
-  color: var(--color-text-primary);
-}
-.text-theme-secondary {
-  color: var(--color-text-secondary);
-}
-.text-theme-muted {
-  color: var(--color-text-muted);
-}
-.text-accent {
-  color: var(--color-accent);
-}
-
 /* Shell ambient canvas */
 .app-shell-canvas {
   background-color: var(--color-bg-canvas);
@@ -295,78 +147,9 @@ body {
     );
 }
 
-/* Auth page motion */
-@keyframes auth-orb-drift-a {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(4%, 6%) scale(1.06);
-  }
-}
-
-@keyframes auth-orb-drift-b {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(-5%, -4%) scale(1.05);
-  }
-}
-
-@keyframes auth-orb-drift-c {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translate(-48%, -52%) scale(1.08);
-    opacity: 1;
-  }
-}
-
-@keyframes auth-card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.auth-orb-a {
-  animation: auth-orb-drift-a 18s ease-in-out infinite;
-}
-
-.auth-orb-b {
-  animation: auth-orb-drift-b 22s ease-in-out infinite;
-}
-
-.auth-orb-c {
-  animation: auth-orb-drift-c 16s ease-in-out infinite;
-}
-
-.auth-card-enter {
-  animation: auth-card-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-orb-a,
-  .auth-orb-b,
-  .auth-orb-c,
-  .auth-card-enter {
-    animation: none !important;
-  }
-}
-
 /* Enterprise Card Utilities */
 @utility fintech-card {
-  @apply rounded-2xl border border-[var(--color-border)] bg-white/90 shadow-[0_2px_16px_rgba(36,19,32,0.04)] backdrop-blur-sm transition-all duration-200 dark:bg-[#111726]/90 dark:shadow-none;
+  @apply rounded-2xl border border-(--color-border) bg-white/90 shadow-[0_2px_16px_rgba(36,19,32,0.04)] backdrop-blur-sm transition-all duration-200 dark:bg-[#111726]/90 dark:shadow-none;
 }
 
 @utility fintech-card-hover {
@@ -378,14 +161,6 @@ table {
   @apply w-full border-collapse text-sm text-[var(--color-text-primary)];
 }
 
-thead {
-  @apply border-b border-[var(--color-border)] text-[11px] font-semibold tracking-wider text-[var(--color-text-secondary)];
-}
-
-thead:not(.data-table-head) {
-  background-color: var(--color-bg-canvas);
-}
-
 thead.data-table-head {
   @apply sticky top-0 z-10;
   background-color: #ede8de !important;
@@ -394,116 +169,3 @@ thead.data-table-head {
 .dark thead.data-table-head {
   background-color: #0b101a !important;
 }
-
-tbody tr {
-  @apply border-b border-[var(--color-divider)] transition-colors duration-150 hover:bg-black/[0.02] dark:hover:bg-white/[0.03];
-}
-
-/* Form Inputs & Controls */
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-select,
-textarea {
-  @apply rounded-[14px] border border-[var(--color-border)] bg-white px-4 py-2.5 text-sm text-[var(--color-text-primary)] shadow-xs transition-all placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/30 dark:bg-[#111726];
-}
-
-/* DataTable page-size select — compact; beats global select padding */
-select.data-table-page-size {
-  height: 2.25rem !important;
-  min-width: 4.5rem;
-  padding: 0.35rem 1.75rem 0.35rem 0.65rem !important;
-  font-size: 0.75rem !important;
-  line-height: 1.25 !important;
-  border-radius: 0.5rem !important;
-  box-shadow: none !important;
-}
-
-select.data-table-page-size:focus {
-  --tw-ring-shadow: 0 0 #0000 !important;
-  box-shadow: none !important;
-}
-
-/* Header search — must beat global input px-4 so icon/text never collide */
-input.header-search-input[type="text"] {
-  padding-left: 2.5rem !important;
-  padding-right: 3.25rem !important;
-  padding-top: 0.5rem !important;
-  padding-bottom: 0.5rem !important;
-}
-
-/* Table/filter search with leading icon — same global px-4 conflict */
-input.search-input-with-icon[type="text"] {
-  padding-left: 2.5rem !important;
-  padding-right: 1rem !important;
-}
-
-/* Hide native password reveal so it never stacks on our eye toggle */
-input[type="password"]::-ms-reveal,
-input[type="password"]::-webkit-credentials-auto-fill-button {
-  display: none;
-}
-
-/* Custom Scrollbars */
-@utility no-scrollbar {
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Restrained price-change flash — number only, no card motion */
-@keyframes price-up-flash {
-  0% {
-    background-color: rgba(34, 197, 94, 0.18);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-@keyframes price-down-flash {
-  0% {
-    background-color: rgba(239, 68, 68, 0.18);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-
-.price-flash-up,
-.price-flash-down {
-  display: inline-block;
-  border-radius: 0.25rem;
-}
-
-.price-flash-up {
-  animation: price-up-flash 0.45s ease-out forwards;
-}
-
-.price-flash-down {
-  animation: price-down-flash 0.45s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .price-flash-up,
-  .price-flash-down {
-    animation: none !important;
-  }
-}
-
-@utility custom-scrollbar {
-  &::-webkit-scrollbar {
-    @apply size-1.5;
-  }
-  &::-webkit-scrollbar-track {
-    @apply rounded-full bg-transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-[var(--color-border)] hover:bg-[var(--color-accent)];
-  }
-}
-
-

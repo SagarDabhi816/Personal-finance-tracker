@@ -301,16 +301,16 @@ const Accounts = () => {
             </span>
             Export Ledger
           </button>
-          <button
+          <Button
+          variant="primary"
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#253C95] px-4 text-sm font-bold text-white shadow-sm transition-all duration-150 hover:bg-[#3F55AE] active:scale-[0.98] dark:bg-[#7088FE] dark:text-[#001C7B] dark:hover:bg-[#B9C3FF] dark:hover:text-[#00218C] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             <span className="material-symbols-outlined text-[18px]">
               add_circle
             </span>
             Add Account
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -736,7 +736,7 @@ const AccountDetail = ({
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <h2 className="text-[30px] leading-[38px] font-bold tracking-tight text-[#131B2E] dark:text-[#DEE1F9]">
+                <h2 className="text-[30px] leading-9.5 font-bold tracking-tight text-[#131B2E] dark:text-[#DEE1F9]">
                   {title}
                 </h2>
                 <StatusBadge isActive={account.isActive} />

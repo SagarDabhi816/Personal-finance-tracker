@@ -150,6 +150,240 @@ const getUserLiabilityPaise = async (userId, session) => {
   return outstanding;
 };
 
+const getDashboardAccountBalanceDeltasPaise = async (
+  userId,
+  accountIds,
+  creditCardIds,
+) => {
+  if (!accountIds.length) return new Map();
+
+  const primaryDeltaPaise = {
+    $switch: {
+      branches: [
+        {
+          case: { $eq: ["$type", "income"] },
+          then: "$amountPaise",
+        },
+        {
+          case: { $eq: ["$type", "expense"] },
+          then: {
+            $cond: [
+              { $in: ["$paymentMethodId", creditCardIds] },
+              0,
+              { $multiply: ["$amountPaise", -1] },
+            ],
+          },
+        },
+        {
+          case: { $eq: ["$type", "borrowing"] },
+          then: "$amountPaise",
+        },
+        {
+          case: {
+            $in: ["$type", ["repayment", "card_payment", "transfer"]],
+          },
+          then: { $multiply: ["$amountPaise", -1] },
+        },
+        {
+          case: { $eq: ["$type", "deposit"] },
+          then: "$amountPaise",
+        },
+      ],
+      default: 0,
+    },
+  };
+
+  const rows = await Transaction.aggregate([
+    {
+      $match: {
+        userId,
+        $or: [
+          { accountId: { $in: accountIds } },
+          { toAccountId: { $in: accountIds } },
+          { fromAccountId: { $in: accountIds } },
+        ],
+      },
+    },
+    {
+      $project: {
+        movements: {
+          $concatArrays: [
+            {
+              $cond: [
+                { $in: ["$accountId", accountIds] },
+                [{ accountId: "$accountId", deltaPaise: primaryDeltaPaise }],
+                [],
+              ],
+            },
+            {
+              $cond: [
+                {
+                  $and: [
+                    { $eq: ["$type", "transfer"] },
+                    { $in: ["$toAccountId", accountIds] },
+                  ],
+                },
+                [
+                  {
+                    accountId: "$toAccountId",
+                    deltaPaise: "$amountPaise",
+                  },
+                ],
+                [],
+              ],
+            },
+            {
+              $cond: [
+                {
+                  $and: [
+                    { $eq: ["$type", "deposit"] },
+                    { $in: ["$fromAccountId", accountIds] },
+                  ],
+                },
+                [
+                  {
+                    accountId: "$fromAccountId",
+                    deltaPaise: { $multiply: ["$amountPaise", -1] },
+                  },
+                ],
+                [],
+              ],
+            },
+          ],
+        },
+      },
+    },
+    { $unwind: "$movements" },
+    {
+      $group: {
+        _id: "$movements.accountId",
+        balanceDeltaPaise: { $sum: "$movements.deltaPaise" },
+      },
+    },
+  ]);
+
+  return new Map(
+    rows.map((row) => [row._id.toString(), row.balanceDeltaPaise]),
+  );
+};
+
+const getDashboardCardTotalsPaise = async (userId, creditCardIds) => {
+  if (!creditCardIds.length) return new Map();
+
+  const rows = await Transaction.aggregate([
+    {
+      $match: {
+        userId,
+        $or: [
+          {
+            type: "expense",
+            paymentMethodId: { $in: creditCardIds },
+          },
+          {
+            type: "card_payment",
+            creditCardId: { $in: creditCardIds },
+          },
+        ],
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $cond: [
+            { $eq: ["$type", "expense"] },
+            "$paymentMethodId",
+            "$creditCardId",
+          ],
+        },
+        expenseDuePaise: {
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "expense"] },
+              "$amountPaise",
+              0,
+            ],
+          },
+        },
+        paidDuePaise: {
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "card_payment"] },
+              "$amountPaise",
+              0,
+            ],
+          },
+        },
+      },
+    },
+  ]);
+
+  return new Map(
+    rows.map((row) => [
+      row._id.toString(),
+      {
+        expenseDuePaise: row.expenseDuePaise,
+        paidDuePaise: row.paidDuePaise,
+      },
+    ]),
+  );
+};
+
+const getDashboardOutstandingLiabilityPaise = async (userId) => {
+  const [summary] = await Transaction.aggregate([
+    {
+      $match: {
+        userId,
+        type: { $in: ["borrowing", "repayment"] },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $cond: [
+            { $eq: ["$type", "borrowing"] },
+            "$_id",
+            "$borrowingId",
+          ],
+        },
+        borrowedPaise: {
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "borrowing"] },
+              "$amountPaise",
+              0,
+            ],
+          },
+        },
+        repaidPaise: {
+          $sum: {
+            $cond: [
+              { $eq: ["$type", "repayment"] },
+              "$amountPaise",
+              0,
+            ],
+          },
+        },
+        hasBorrowing: {
+          $max: {
+            $cond: [{ $eq: ["$type", "borrowing"] }, 1, 0],
+          },
+        },
+      },
+    },
+    { $match: { hasBorrowing: 1 } },
+    {
+      $group: {
+        _id: null,
+        outstandingPaise: {
+          $sum: { $subtract: ["$borrowedPaise", "$repaidPaise"] },
+        },
+      },
+    },
+  ]);
+
+  return summary?.outstandingPaise || 0;
+};
+
 const getUserBorrowingTotalsPaise = async (userId, session) => {
   let borrowingsQuery = Transaction.find({
     userId,
@@ -223,6 +457,9 @@ module.exports = {
   getAccountBorrowingOutstandingPaise,
   getUserLiabilityPaise,
   getUserBorrowingTotalsPaise,
+  getDashboardAccountBalanceDeltasPaise,
+  getDashboardCardTotalsPaise,
+  getDashboardOutstandingLiabilityPaise,
   getFinancialSummary,
   getAccountFinancials,
 };

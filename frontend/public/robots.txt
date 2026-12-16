@@ -1,0 +1,2 @@
+User-agent: *
+Allow: /http://localhost:5173/robots.txt

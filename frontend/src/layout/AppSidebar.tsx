@@ -31,7 +31,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 flex h-screen w-(--sidebar-width) flex-col border-r border-[#C5C5D4]/60 bg-white text-[#131B2E] shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-[width,transform] duration-300 ease-in-out dark:border-[#2D3A54] dark:bg-[#080D1D] dark:text-[#DEE1F9] dark:shadow-[0_1px_8px_rgba(0,0,0,0.3)] lg:overflow-x-hidden ${
+      className={`fixed top-0 left-0 z-50 flex h-screen w-(--sidebar-width) flex-col border-r border-[#C5C5D4]/60 bg-white text-[#131B2E] shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-[translate] duration-300 ease-in-out dark:border-[#2D3A54] dark:bg-[#080D1D] dark:text-[#DEE1F9] dark:shadow-[0_1px_8px_rgba(0,0,0,0.3)] lg:transition-[width,transform] lg:overflow-x-hidden ${
         isMobileOpen ? "translate-x-0" : "-translate-x-full"
       } lg:translate-x-0 ${
         isExpanded ? "" : "lg:w-(--sidebar-collapsed)"
@@ -99,7 +99,7 @@ const AppSidebar: React.FC = () => {
                   >
                     <Icon className="size-6 shrink-0" strokeWidth={1.75} />
                     <span
-                      className={`min-w-0 truncate ${isExpanded ? "" : "lg:hidden"}`}
+                      className={`min-w-0  truncate ${isExpanded ? "" : "lg:hidden"}`}
                     >
                       {label}
                     </span>

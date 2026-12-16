@@ -40,7 +40,7 @@ const Button = ({
         "w-fit inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus:outline-none focus:ring-2 focus:ring-[#253C95]/30 dark:focus:ring-[#B9C3FF]/40 shadow-xs cursor-pointer",
         "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
         {
-          "bg-[#253C95] text-white hover:bg-[#3F55AE] dark:bg-[#7088FE] dark:text-[#001C7B] dark:hover:bg-[#B9C3FF] dark:hover:text-[#00218C] shadow-sm font-bold":
+          "bg-[#253C95] text-white hover:bg-[#3F55AE] dark:bg-[#4560ea] dark:text-[#f2f2f2] dark:hover:bg-[#B9C3FF] dark:hover:text-[#00218C] shadow-sm font-bold":
             variant === "primary",
 
           // SECONDARY: Outline/Filled contrast

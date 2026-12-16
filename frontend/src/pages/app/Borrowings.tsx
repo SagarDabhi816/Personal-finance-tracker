@@ -565,7 +565,7 @@ const Borrowings = () => {
   );
 
   return (
-    <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 font-[Inter] md:-mx-5 md:-mt-21 md:px-5 md:pt-21 lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
+    <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 md:-mx-5 md:-mt-21 md:px-5 md:pt-21 lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
       <div className="flex flex-col gap-4 py-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
          

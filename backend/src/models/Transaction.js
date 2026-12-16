@@ -204,7 +204,21 @@ transactionSchema.pre("validate", async function () {
 });
 
 transactionSchema.index({ userId: 1, occurredAt: -1, _id: -1 });
+transactionSchema.index({
+  userId: 1,
+  occurredAt: -1,
+  createdAt: -1,
+  _id: -1,
+});
 transactionSchema.index({ userId: 1, type: 1, occurredAt: -1 });
+transactionSchema.index(
+  { userId: 1, type: 1, paymentMethodId: 1 },
+  { partialFilterExpression: { paymentMethodId: { $exists: true } } },
+);
+transactionSchema.index(
+  { userId: 1, type: 1, creditCardId: 1 },
+  { partialFilterExpression: { creditCardId: { $exists: true } } },
+);
 transactionSchema.index({ userId: 1, accountId: 1, occurredAt: -1 });
 transactionSchema.index(
   { userId: 1, toAccountId: 1, occurredAt: -1 },

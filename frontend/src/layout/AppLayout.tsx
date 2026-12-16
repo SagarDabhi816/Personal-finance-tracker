@@ -32,7 +32,7 @@ const LayoutContent: React.FC = () => {
         }`}
       >
         <AppHeader />
-        <main className="relative mx-auto w-full min-w-0 max-w-full flex-1 space-y-4 overflow-x-clip px-4 pb-4 pt-20 md:px-5 md:pb-5 md:pt-[84px] lg:px-6 lg:pb-5 lg:pt-[84px]">
+        <main className="relative mx-auto w-full min-w-0 max-w-full flex-1 space-y-4 overflow-x-clip px-4 pb-4 pt-20 md:px-5 md:pb-5 md:pt-21 lg:px-6 lg:pb-5 lg:pt-21">
           {showRouteOverlay ? <RouteLoadingOverlay /> : null}
           <div
             className={`relative min-h-48 ${

@@ -3,9 +3,9 @@ const Account = require("../models/Account.js");
 const Transaction = require("../models/Transaction.js");
 const PaymentMethod = require("../models/PaymentMethod.js");
 const {
-  getAccountFinancials,
-  getUserLiabilityPaise,
-  getCardOutstandingDueWithTransactions,
+  getDashboardAccountBalanceDeltasPaise,
+  getDashboardCardTotalsPaise,
+  getDashboardOutstandingLiabilityPaise,
 } = require("../services/financialService.js");
 const {
   INCOME_CATEGORIES,
@@ -64,51 +64,88 @@ const summary = async (req, res) => {
       });
     }
 
-    const transactionFilter = { userId: req.user._id };
+    const transactionFilter = {
+      userId: req.user._id,
+      type: { $in: ["income", "expense"] },
+    };
     if (range.from || range.to) {
       transactionFilter.occurredAt = {};
       if (range.from) transactionFilter.occurredAt.$gte = range.from;
       if (range.to) transactionFilter.occurredAt.$lt = range.to;
     }
 
-    const [accounts, transactions, cards] = await Promise.all([
+    const [
+      accounts,
+      cards,
+      periodTotals,
+      recentTransactions,
+    ] = await Promise.all([
       Account.find({ userId: req.user._id }).sort({ createdAt: -1 }),
-      Transaction.find(transactionFilter).lean(),
       PaymentMethod.find({
         userId: req.user._id,
         type: "credit_card",
       })
+        .select("label last4 isActive accountId openingDuePaise")
         .populate("accountId", "name bankName accountLast4 type")
         .lean(),
+      Transaction.aggregate([
+        { $match: transactionFilter },
+        {
+          $group: {
+            _id: "$type",
+            totalPaise: { $sum: "$amountPaise" },
+          },
+        },
+      ]),
+      Transaction.find({ userId: req.user._id })
+        .populate("accountId", "name bankName accountLast4 type")
+        .populate("toAccountId", "name bankName accountLast4 type")
+        .populate("fromAccountId", "name bankName accountLast4 type")
+        .populate("paymentMethodId", "type label last4")
+        .populate("creditCardId", "type label last4")
+        .populate("borrowingId", "counterparty amountPaise")
+        .sort({ occurredAt: -1, createdAt: -1 })
+        .limit(5),
     ]);
 
-    let incomePaise = 0;
-    let expensePaise = 0;
-    for (const transaction of transactions) {
-      if (transaction.type === "income") {
-        incomePaise += transaction.amountPaise;
-      } else if (transaction.type === "expense") {
-        expensePaise += transaction.amountPaise;
-      }
-    }
+    const accountIds = accounts.map((account) => account._id);
+    const creditCardIds = cards.map((card) => card._id);
+    const [balanceDeltas, cardTotals, outstandingLiabilityPaise] =
+      await Promise.all([
+        getDashboardAccountBalanceDeltasPaise(
+          req.user._id,
+          accountIds,
+          creditCardIds,
+        ),
+        getDashboardCardTotalsPaise(req.user._id, creditCardIds),
+        getDashboardOutstandingLiabilityPaise(req.user._id),
+      ]);
 
-    const accountItems = [];
-    let availableBalancePaise = 0;
-    for (const account of accounts) {
-      const financials = await getAccountFinancials(account);
-      availableBalancePaise += financials.currentBalancePaise;
-      accountItems.push({
-        ...account.toObject(),
-        ...financials,
-      });
-    }
-
-    let creditCardDuePaise = 0;
+    const periodTotalsByType = new Map(
+      periodTotals.map((item) => [item._id, item.totalPaise]),
+    );
+    const incomePaise = periodTotalsByType.get("income") || 0;
+    const expensePaise = periodTotalsByType.get("expense") || 0;
+    const cardDueByAccount = new Map();
     const creditCards = [];
+    let creditCardDuePaise = 0;
+
     for (const card of cards) {
+      const cardTotalsForMethod = cardTotals.get(card._id.toString());
       const outstandingDuePaise =
-        await getCardOutstandingDueWithTransactions(card);
+        (card.openingDuePaise || 0) +
+        (cardTotalsForMethod?.expenseDuePaise || 0) -
+        (cardTotalsForMethod?.paidDuePaise || 0);
       creditCardDuePaise += outstandingDuePaise;
+
+      const cardAccountId = card.accountId?._id?.toString();
+      if (cardAccountId) {
+        cardDueByAccount.set(
+          cardAccountId,
+          (cardDueByAccount.get(cardAccountId) || 0) + outstandingDuePaise,
+        );
+      }
+
       creditCards.push({
         _id: card._id,
         label: card.label,
@@ -119,20 +156,21 @@ const summary = async (req, res) => {
       });
     }
 
-    const outstandingLiabilityPaise =
-      await getUserLiabilityPaise(req.user._id);
-
-    const recentTransactions = await Transaction.find({
-      userId: req.user._id,
-    })
-      .populate("accountId", "name bankName accountLast4 type")
-      .populate("toAccountId", "name bankName accountLast4 type")
-      .populate("fromAccountId", "name bankName accountLast4 type")
-      .populate("paymentMethodId", "type label last4")
-      .populate("creditCardId", "type label last4")
-      .populate("borrowingId", "counterparty amountPaise")
-      .sort({ occurredAt: -1, createdAt: -1 })
-      .limit(5);
+    let availableBalancePaise = 0;
+    const accountItems = accounts.map((account) => {
+      const accountId = account._id.toString();
+      const currentBalancePaise =
+        account.openingBalancePaise + (balanceDeltas.get(accountId) || 0);
+      const financials = {
+        currentBalancePaise,
+        creditCardDuePaise: cardDueByAccount.get(accountId) || 0,
+      };
+      availableBalancePaise += currentBalancePaise;
+      return {
+        ...account.toObject(),
+        ...financials,
+      };
+    });
 
     return res.json({
       incomePaise,

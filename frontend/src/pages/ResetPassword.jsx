@@ -7,7 +7,7 @@ import { showToast } from "../components/toaster/Toaster";
 import AuthPageHeader from "../components/auth/AuthPageHeader";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
-import finflowLogo from "../assets/logo/Finflow.jpg";
+import finflowLogo from "../assets/logo/Mainlogo.png";
 
 // ---------------------------------------------------------------------------
 // Validation — mirrors the existing backend rules (min 6, max 128)

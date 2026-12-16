@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 interface BreadcrumbItem {
@@ -12,10 +11,9 @@ interface BreadcrumbProps {
 }
 
 const PageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle, items }) => {
-  const { t } = useTranslation("common");
 
   const defaultItems: BreadcrumbItem[] = [
-    { label: t("home"), href: "/" },
+    { label: "home", href: "/" },
     { label: pageTitle },
   ];
 

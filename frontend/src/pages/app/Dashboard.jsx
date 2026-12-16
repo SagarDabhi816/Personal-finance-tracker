@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import {
   ArrowDownRight,
   ArrowRightLeft,
@@ -13,16 +12,7 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+
 import { Link } from "react-router-dom";
 import { dashboardApi } from "../../api/dashboard";
 import EmptyState from "../../components/common/EmptyState";
@@ -106,8 +96,7 @@ const transactionAmountPrefix = (type) => {
 
 const MetricCard = ({ title, value, detail, icon: Icon, tone = "neutral" }) => {
   const tones = {
-    income:
-      "bg-[#96EEF0] text-[#006E70] dark:bg-[#03C6B2] dark:text-[#004D44]",
+    income: "bg-[#96EEF0] text-[#006E70] dark:bg-[#03C6B2] dark:text-[#004D44]",
     expense:
       "bg-[#FFDAD6] text-[#93000A] dark:bg-[#93000A] dark:text-[#FFDAD6]",
     neutral:
@@ -126,11 +115,11 @@ const MetricCard = ({ title, value, detail, icon: Icon, tone = "neutral" }) => {
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}
         >
-          <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
+          <Icon aria-hidden="true" className="h-4.5 w-4.5" />
         </span>
       </div>
       <div className="relative mt-2">
-        <p className="whitespace-nowrap text-3xl font-bold tracking-[-0.025em] text-[#131B2E] dark:text-[#DEE1F9] 2xl:text-4xl">
+        <p className="whitespace-nowrap text-3xl font-bold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] 2xl:text-4xl">
           {value}
         </p>
         {detail ? (
@@ -146,7 +135,6 @@ const MetricCard = ({ title, value, detail, icon: Icon, tone = "neutral" }) => {
 const Dashboard = () => {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
-  const shouldReduceMotion = useReducedMotion();
   const [rangePreset, setRangePreset] = useState("this_month");
   const [selectedMonth, setSelectedMonth] = useState(currentMonthValue());
   const [customStart, setCustomStart] = useState(localDateValue());
@@ -236,9 +224,7 @@ const Dashboard = () => {
     rangePreset === "custom_dates" && (!customStart || !customEnd || !range);
 
   return (
-    <div
-      className="space-y-6 text-[#131B2E] transition-colors duration-200 dark:text-[#DEE1F9] motion-reduce:transition-none"
-    >
+    <div className="space-y-6 text-[#131B2E] transition-colors duration-200 dark:text-[#DEE1F9] motion-reduce:transition-none">
       <PageMeta
         title="Dashboard | Finflow"
         description="Personal finance dashboard"
@@ -246,12 +232,12 @@ const Dashboard = () => {
 
       <header className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
-
           <h1 className="text-2xl font-bold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] sm:text-3xl">
             Financial Overview
           </h1>
           <p className="mt-1 text-sm text-[#444652] dark:text-[#C5C5D6]">
-            Your ledger totals and calculated balances for {rangeLabel.toLowerCase()}.
+            Your ledger totals and calculated balances for{" "}
+            {rangeLabel.toLowerCase()}.
           </p>
         </div>
 
@@ -309,13 +295,13 @@ const Dashboard = () => {
           <div className="relative">
             <Button
               type="button"
+              variant="primary"
               aria-controls="dashboard-transaction-choices"
               aria-expanded={showTransactionChoices}
               onClick={() => setShowTransactionChoices((current) => !current)}
-              className="inline-flex h-10 items-center gap-1 rounded-xl bg-[#253C95] px-3 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#3F55AE] active:scale-[0.98] dark:bg-[#B9C3FF] dark:text-[#00218C] dark:hover:bg-[#7088FE] dark:hover:text-white motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               <Plus aria-hidden="true" className="h-3 w-3" />
-              Add Transaction
+              Add Transactions
             </Button>
 
             <div
@@ -387,11 +373,7 @@ const Dashboard = () => {
       {customRangeInvalid ? null : loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <SkeletonLoader
-              key={index}
-              type="card"
-              className="min-h-40"
-            />
+            <SkeletonLoader key={index} type="card" className="min-h-40" />
           ))}
         </div>
       ) : loadError ? (
@@ -440,195 +422,6 @@ const Dashboard = () => {
             />
           </section>
 
-          <section className="grid gap-6 xl:grid-cols-3">
-            <article className="rounded-xl bg-white p-6 shadow-sm transition-colors duration-200 dark:border dark:border-[#2D3A54]/60 dark:bg-[#080D1D] xl:col-span-2 xl:p-8 motion-reduce:transition-none">
-              <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-bold text-[#131B2E] dark:text-[#DEE1F9]">
-                    Income vs Expenses
-                  </h2>
-                  <p className="mt-1 text-xs text-[#444652] dark:text-[#C5C5D6]">
-                    Income and expenses for {rangeLabel.toLowerCase()}; transfers, deposits, borrowings, repayments and card payments are excluded.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#253C95] dark:bg-[#B9C3FF]" />
-                    Income
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#BA1A1A] dark:bg-[#FFB4AB]" />
-                    Expenses
-                  </span>
-                </div>
-              </div>
-              {hasPeriodActivity ? (
-                <div className="h-64 rounded-xl bg-[#F2F3FF]/70 p-4 dark:border dark:border-[#2D3A54]/40 dark:bg-[#161B2B]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      margin={{ top: 8, right: 12, left: 8, bottom: 4 }}
-                    >
-                      <CartesianGrid
-                        stroke={isDark ? "#2F3446" : "#DAE2FD"}
-                        strokeDasharray="3 3"
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="name"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{
-                          fill: isDark ? "#C5C5D6" : "#444652",
-                          fontSize: 12,
-                        }}
-                      />
-                      <YAxis
-                        width={76}
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{
-                          fill: isDark ? "#8F909F" : "#757683",
-                          fontSize: 11,
-                        }}
-                        tickFormatter={(value) =>
-                          formatPaiseAsRupees(Number(value)).replace("₹", "")
-                        }
-                      />
-                      <Tooltip
-                        formatter={(value) => [
-                          formatPaiseAsRupees(Number(value)),
-                          "Amount",
-                        ]}
-                        contentStyle={{
-                          backgroundColor: isDark ? "#080D1D" : "#FFFFFF",
-                          borderRadius: 8,
-                          borderColor: isDark ? "#2D3A54" : "#C5C5D4",
-                          color: isDark ? "#DEE1F9" : "#131B2E",
-                        }}
-                      />
-                      <Bar
-                        dataKey="amountPaise"
-                        name="Amount"
-                        radius={[8, 8, 0, 0]}
-                        maxBarSize={96}
-                        isAnimationActive={!shouldReduceMotion}
-                        animationDuration={250}
-                      >
-                        <Cell fill={isDark ? "#B9C3FF" : "#253C95"} />
-                        <Cell fill={isDark ? "#FFB4AB" : "#BA1A1A"} />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <EmptyState
-                  title="No income or expenses in this period"
-                  description="These totals include only income and expenses. Transfers, deposits, borrowings, repayments and card payments are excluded."
-                />
-              )}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F2F3FF] px-4 py-2 text-xs dark:bg-[#161B2B]">
-                <span className="text-[#444652] dark:text-[#C5C5D6]">
-                  Net for period
-                </span>
-                <strong
-                  className={
-                    netPeriodPaise >= 0
-                      ? "tabular-nums text-[#00696B] dark:text-[#44E2CD]"
-                      : "tabular-nums text-[#BA1A1A] dark:text-[#FFB4AB]"
-                  }
-                >
-                  {netPeriodPaise >= 0 ? "+" : "−"}
-                  {formatPaiseAsRupees(Math.abs(netPeriodPaise))}
-                </strong>
-              </div>
-            </article>
-
-            <article className="flex flex-col rounded-xl bg-white p-6 shadow-sm transition-colors duration-200 dark:border dark:border-[#2D3A54]/60 dark:bg-[#080D1D] xl:p-8 motion-reduce:transition-none">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E2E7FF] text-[#253C95] dark:bg-[#25293A] dark:text-[#B9C3FF]">
-                    <CreditCard aria-hidden="true" className="h-4 w-4" />
-                  </span>
-                  <h2 className="text-base font-bold">Credit Card Dues</h2>
-                </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    summary?.creditCardDuePaise > 0
-                      ? "bg-[#FFDCC2] text-[#6A3700] dark:bg-[#D37B1C] dark:text-[#422100]"
-                      : "bg-[#96EEF0] text-[#006E70] dark:bg-[#03C6B2] dark:text-[#004D44]"
-                  }`}
-                >
-                  {summary?.creditCardDuePaise > 0 ? "Outstanding" : "Settled"}
-                </span>
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#444652] dark:text-[#C5C5D6]">
-                Total outstanding
-              </p>
-              <p className="mt-1 text-[36px] leading-[44px] font-bold tracking-[-0.025em] tabular-nums">
-                {formatPaiseAsRupees(summary?.creditCardDuePaise)}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#444652] dark:text-[#C5C5D6]">
-                Card dues are shown separately and are not deducted from account balances.
-              </p>
-              <div className="mt-5 flex-1 space-y-2">
-                {summary?.creditCards?.length ? (
-                  summary.creditCards.map((card) => (
-                    <div
-                      key={card._id}
-                      className="rounded-xl bg-[#F2F3FF] p-4 dark:border dark:border-[#2D3A54]/40 dark:bg-[#161B2B]"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">
-                            {card.label || "Credit card"}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#757683] dark:text-[#8F909F]">
-                            {accountLabel(card.account)}{" "}
-                            {card.last4 ? `•••• ${card.last4}` : ""}
-                          </p>
-                        </div>
-                        <p className="shrink-0 text-sm font-bold tabular-nums">
-                          {formatPaiseAsRupees(card.outstandingDuePaise)}
-                        </p>
-                      </div>
-                      <p className="mt-2 text-[11px] text-[#444652] dark:text-[#C5C5D6]">
-                        {card.isActive ? "Active card" : "Inactive card"}
-                      </p>
-                    </div>
-                  ))
-                ) : (
-                  <EmptyState
-                    title="No credit cards linked"
-                    description="Linked credit cards and their calculated dues will appear here."
-                    className="p-5"
-                  />
-                )}
-              </div>
-              <div className="mt-4 flex gap-2">
-                <Link
-                  to="/app/accounts"
-                  className="inline-flex h-10 flex-1 items-center justify-center rounded-xl bg-[#E2E7FF] px-3 text-xs font-semibold text-[#283F97] transition-colors duration-150 hover:bg-[#DAE2FD] dark:bg-[#1A1F30] dark:text-[#DEE1F9] dark:hover:bg-[#25293A] motion-reduce:transition-none"
-                >
-                  View cards
-                </Link>
-                <Link
-                  to="/app/card-payments"
-                  aria-disabled={summary?.creditCardDuePaise <= 0}
-                  className={`inline-flex h-10 flex-1 items-center justify-center rounded-xl px-3 text-xs font-semibold transition ${
-                    summary?.creditCardDuePaise > 0
-                      ? "bg-[#253C95] text-white hover:bg-[#3F55AE] dark:bg-[#B9C3FF] dark:text-[#00218C] dark:hover:bg-[#7088FE] dark:hover:text-white"
-                      : "cursor-not-allowed bg-[#E2E7FF] text-[#757683] dark:bg-[#25293A] dark:text-[#8F909F]"
-                  }`}
-                  onClick={(event) => {
-                    if (summary?.creditCardDuePaise <= 0) event.preventDefault();
-                  }}
-                >
-                  Pay dues
-                </Link>
-              </div>
-            </article>
-          </section>
 
           <section className="grid gap-6 xl:grid-cols-3">
             <article className="rounded-xl bg-white p-6 shadow-sm transition-colors duration-200 dark:border dark:border-[#2D3A54]/60 dark:bg-[#080D1D] xl:p-8 motion-reduce:transition-none">
@@ -683,9 +476,7 @@ const Dashboard = () => {
                             />
                           </span>
                           <span className="mt-0.5 block text-xs text-[#757683] dark:text-[#8F909F]">
-                            {account.ownerName
-                              ? `${account.ownerName} • `
-                              : ""}
+                            {account.ownerName ? `${account.ownerName} • ` : ""}
                             {account.isActive ? "Active" : "Inactive"}{" "}
                             {account.type} account
                           </span>
@@ -771,14 +562,13 @@ const Dashboard = () => {
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-[#757683] dark:text-[#8F909F]">
                               {transactionLabel(transaction.type)} ·{" "}
-                              {new Date(transaction.occurredAt).toLocaleDateString(
-                                "en-IN",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                },
-                              )}
+                              {new Date(
+                                transaction.occurredAt,
+                              ).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
                             </span>
                             <span className="mt-0.5 block truncate text-[11px] text-[#8F909F]">
                               {transactionAccountLabel(transaction)}
