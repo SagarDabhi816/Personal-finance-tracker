@@ -1,4 +1,4 @@
-const mongoose =  require("mongoose");
+const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
@@ -17,10 +17,17 @@ const userSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
 
     password: {
       type: String,
-      required: true,
+      required: function () {
+        return !this.googleId;
+      },
       select: false,
     },
 
@@ -56,7 +63,7 @@ const userSchema = new mongoose.Schema(
 
 // Hash password only when it is created or changed
 userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+  if (!this.isModified("password")|| !this.password) return;
 
   this.password = await bcrypt.hash(this.password, 10);
 });
