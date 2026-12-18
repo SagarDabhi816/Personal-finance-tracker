@@ -200,35 +200,21 @@ const Login = () => {
             <div className="flex w-full flex-col items-center justify-center">
               {/* Card wrapper with ambient brand glows */}
               <div className="relative w-full max-w-120">
-                {/* Card ambient glows */}
-                <div
-                  className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
-                  style={{
-                    background: C.secondaryContainer,
-                    filter: "blur(48px)",
-                    opacity: 0.4,
-                  }}
-                />
-                <div
-                  className="pointer-events-none absolute -bottom-8 -right-10 h-72 w-72 rounded-full"
-                  style={{
-                    background: C.primaryFixed,
-                    filter: "blur(48px)",
-                    opacity: 0.45,
-                  }}
-                />
-
                 {/* -------------------------------------------------------- */}
                 {/* Authentication Card                                       */}
                 {/* -------------------------------------------------------- */}
                 <div
-                  className="relative flex flex-col rounded-2xl"
+                  className="relative border flex flex-col overflow-hidden rounded-2xl"
                   style={{
                     background: C.surfaceContainerLowest,
                     padding: "clamp(1.5rem, 4vw, 2.5rem)",
+                    borderColor: isDark ? "#2D3A54" : "transparent",
+
                     boxShadow: C.cardShadow,
                   }}
                 >
+                  {" "}
+                  <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   {/* ------------------------------------------------------ */}
                   {/* Brand logo presentation                                  */}
                   {/* ------------------------------------------------------ */}
@@ -248,46 +234,45 @@ const Login = () => {
                       Sign in to Finflow
                     </h1>
                   </div>
+                  {/* Google Sign-In */}
+                  <div className="flex flex-col items-center justify-center gap-3">
+                    <div className="flex min-h-11 w-full items-center justify-center">
+                      <GoogleLogin
+                        onSuccess={handleGoogleSuccess}
+                        onError={() =>
+                          showToast("Google authentication failed.", "error")
+                        }
+                        theme={isDark ? "filled_black" : "outline"}
+                        size="large"
+                        shape="rectangular"
+                        text="continue_with"
+                        width={320}
+                      />
+                    </div>
 
-                 {/* Google Sign-In */}
-<div className="flex flex-col items-center justify-center gap-3">
-  <div className="flex min-h-11 w-full items-center justify-center">
-    <GoogleLogin
-      onSuccess={handleGoogleSuccess}
-      onError={() => showToast("Google authentication failed.", "error")}
-      theme={isDark ? "filled_black" : "outline"}
-      size="large"
-      shape="rectangular"
-      text="continue_with"
-      width={320}
-    />
-  </div>
-
-  <p
-    className="m-0 text-center text-[11px] leading-3.5"
-    style={{ color: C.outline }}
-  >
-    Sign in securely with your Google account
-  </p>
-</div>
-
-{/* Divider */}
-<div className="relative my-6 flex items-center justify-center">
-  <div
-    className="h-px w-full"
-    style={{ background: C.surfaceContainerHigh }}
-  />
-  <span
-    className="absolute whitespace-nowrap px-3 text-[11px] font-semibold uppercase leading-3.5 tracking-[0.04em]"
-    style={{
-      background: C.surfaceContainerLowest,
-      color: C.onSurfaceVariant,
-    }}
-  >
-    Continue with email
-  </span>
-</div>
-
+                    <p
+                      className="m-0 text-center text-[11px] leading-3.5"
+                      style={{ color: C.outline }}
+                    >
+                      Sign in securely with your Google account
+                    </p>
+                  </div>
+                  {/* Divider */}
+                  <div className="relative my-6 flex items-center justify-center">
+                    <div
+                      className="h-px w-full"
+                      style={{ background: C.surfaceContainerHigh }}
+                    />
+                    <span
+                      className="absolute whitespace-nowrap px-3 text-[11px] font-semibold uppercase leading-3.5 tracking-[0.04em]"
+                      style={{
+                        background: C.surfaceContainerLowest,
+                        color: C.onSurfaceVariant,
+                      }}
+                    >
+                      Continue with email
+                    </span>
+                  </div>
                   {/* ------------------------------------------------------ */}
                   {/* Authentication form                                      */}
                   {/* ------------------------------------------------------ */}
@@ -574,7 +559,6 @@ const Login = () => {
                       </button>
                     </div>
                   </form>
-
                   {/* ------------------------------------------------------ */}
                   {/* Trust credentials bar                                    */}
                   {/* ------------------------------------------------------ */}
@@ -626,7 +610,6 @@ const Login = () => {
                       <span>Secure HTTPS Connection</span>
                     </div>
                   </div> */}
-
                   {/* ------------------------------------------------------ */}
                   {/* Registration link                                        */}
                   {/* ------------------------------------------------------ */}

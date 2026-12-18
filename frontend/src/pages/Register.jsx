@@ -393,24 +393,6 @@ const Register = () => {
           <main className="flex flex-1 w-full items-center justify-center py-8">
             <div className="flex w-full flex-col items-center justify-center">
               <div className="relative w-full max-w-120">
-                {/* Card ambient glows */}
-                <div
-                  className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
-                  style={{
-                    background: C.secondaryContainer,
-                    filter: "blur(48px)",
-                    opacity: 0.4,
-                  }}
-                />
-                <div
-                  className="pointer-events-none absolute -bottom-8 -right-10 h-72 w-72 rounded-full"
-                  style={{
-                    background: C.primaryFixed,
-                    filter: "blur(48px)",
-                    opacity: 0.45,
-                  }}
-                />
-
                 {/* ---------------------------------------------------------- */}
                 {/* Registration Card — max-w-[540px] matching Stitch          */}
                 {/* ---------------------------------------------------------- */}
@@ -425,7 +407,7 @@ const Register = () => {
                   }}
                 >
                   {/* Accent top gradient bar — Stitch-specific to Register */}
-                  {/* <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" /> */}
+                  <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r  from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   <div
                     style={{
                       padding: "clamp(1.5rem, 4vw, 2.5rem)",
