@@ -1,8 +1,10 @@
 import { FC } from "react";
 import { createPortal } from "react-dom";
 import { toast, ToastContainer, ToastOptions } from "react-toastify";
+// @ts-ignore
 import "react-toastify/dist/ReactToastify.css";
 import { useTheme } from "../../context/ThemeContext";
+// @ts-ignore
 import "./Toaster.css";
 
 interface ToastProps {

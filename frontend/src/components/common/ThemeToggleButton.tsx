@@ -79,7 +79,7 @@ export const ThemeToggleButton: React.FC = () => {
               }}
               className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors ${
                 selected
-                  ? "bg-[var(--color-accent)]/12 text-[#18181B] dark:text-white"
+                  ? "bg-[var(--color-accent)]/12 bg-(--color-accent)/12 text-[#18181B] dark:text-white"
                   : "text-[#6B7280] hover:bg-[#F8F9FB] hover:text-[#18181B] dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
               }`}
             >
