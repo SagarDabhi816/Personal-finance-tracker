@@ -60,15 +60,14 @@ function App() {
           <Route path="deposits" element={<Deposits />} />
           <Route path="history" element={<History />} />
           <Route path="trans" element={<TransactionPage />} />
-          <Route path="trans" element={<TransactionPage />} />
 
           {/* <Route path="transactions" element={<Transactions />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="settings" element={<Settings />} />
         <Route path="reports" element={<Reports />} /> */}
         </Route>
-        <Route path="/" element={<Navigate to="/app" replace />} />
-        <Route path="*" element={<Navigate to="/app" replace />} />
+        {/* <Route path="/" element={<Navigate to="/app" replace />} /> */}
+        {/* <Route path="*" element={<Navigate to="/app" replace />} /> */}
       </Routes>
     </Suspense>
   );

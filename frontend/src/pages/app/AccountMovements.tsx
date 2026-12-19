@@ -118,8 +118,10 @@ const AccountMovements = ({ kind }: Props) => {
     } catch (error) {
       if (isCancelled?.()) return;
       showToast({
-        message:
-          getApiErrorMessage(error, `Unable to load ${title.toLowerCase()}`),
+        message: getApiErrorMessage(
+          error,
+          `Unable to load ${title.toLowerCase()}`,
+        ),
         type: "error",
       });
       setRecords([]);
@@ -174,18 +176,20 @@ const AccountMovements = ({ kind }: Props) => {
             },
           )
       : Yup.string().optional(),
-    fromAccountId:
-      !isTransfer
-        ? Yup.string().when("depositSource", {
-            is: "cash_deposit",
-            then: (schema) => schema.required("Cash account is required"),
-            otherwise: (schema) => schema.optional(),
-          })
-        : Yup.string().optional(),
+    fromAccountId: !isTransfer
+      ? Yup.string().when("depositSource", {
+          is: "cash_deposit",
+          then: (schema) => schema.required("Cash account is required"),
+          otherwise: (schema) => schema.optional(),
+        })
+      : Yup.string().optional(),
     depositSource: isTransfer
       ? Yup.string().optional()
       : Yup.string()
-          .oneOf(["friend", "cash_deposit", "unknown"], "Select a deposit source")
+          .oneOf(
+            ["friend", "cash_deposit", "unknown"],
+            "Select a deposit source",
+          )
           .required("Deposit source is required"),
     notes: Yup.string().max(500, "Notes must be 500 characters or fewer"),
   });
@@ -209,11 +213,10 @@ const AccountMovements = ({ kind }: Props) => {
       await load();
     } catch (error) {
       showToast({
-        message:
-          getApiErrorMessage(
-            error,
-            `Unable to delete ${title.toLowerCase().slice(0, -1)}`,
-          ),
+        message: getApiErrorMessage(
+          error,
+          `Unable to delete ${title.toLowerCase().slice(0, -1)}`,
+        ),
         type: "error",
       });
     }
@@ -291,7 +294,7 @@ const AccountMovements = ({ kind }: Props) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-(--color-text-primary)">
+          <h1 className="text-2xl font-semibold text-(--color-text-primary) sm:text-3xl">
             {title}
           </h1>
           <p className="mt-1 text-sm text-(--color-text-secondary)">
@@ -302,7 +305,13 @@ const AccountMovements = ({ kind }: Props) => {
         </div>
         <Button
           type="button"
-          startIcon={isTransfer ? <ArrowLeftRight className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          startIcon={
+            isTransfer ? (
+              <ArrowLeftRight className="h-4 w-4" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )
+          }
           onClick={openCreate}
         >
           Add {kind}
@@ -360,7 +369,8 @@ const AccountMovements = ({ kind }: Props) => {
                 ...(isTransfer
                   ? { toAccountId: values.toAccountId }
                   : {
-                      depositSource: values.depositSource as MovementInput["depositSource"],
+                      depositSource:
+                        values.depositSource as MovementInput["depositSource"],
                       ...(values.depositSource === "cash_deposit"
                         ? { fromAccountId: values.fromAccountId }
                         : {}),
@@ -379,8 +389,7 @@ const AccountMovements = ({ kind }: Props) => {
               await load();
             } catch (error) {
               showToast({
-                message:
-                  getApiErrorMessage(error, `Unable to save ${kind}`),
+                message: getApiErrorMessage(error, `Unable to save ${kind}`),
                 type: "error",
               });
             } finally {

@@ -16,6 +16,7 @@ import { showToast } from "../../components/toaster/Toaster";
 import Button from "../../components/ui/button/Button";
 import { Modal } from "../../components/ui/modal";
 import ConfirmationDialog from "../../components/common/ConfirmationDialog";
+import SkeletonLoader from "../../components/common/SkeletonLoader";
 import FormikInput from "../../components/form/formik/FormikInput";
 import FormikSelect from "../../components/form/formik/FormikSelect";
 import FormikTextarea from "../../components/form/formik/FormikTextarea";
@@ -26,7 +27,10 @@ import {
   type DataTableColumn,
   type DataTableMeta,
 } from "../../components/ui/table";
-import { TableRowActions, useTableRowActionsMenu } from "../../components/ui/table/TableRowActions";
+import {
+  TableRowActions,
+  useTableRowActionsMenu,
+} from "../../components/ui/table/TableRowActions";
 import { listAccounts } from "../../api/accounts";
 import { borrowingApi } from "../../api/borrowings";
 import { getApiErrorMessage } from "../../utils/apiError";
@@ -188,8 +192,7 @@ const Borrowings = () => {
       .catch((error) => {
         if (!cancelled) {
           showToast({
-            message:
-              getApiErrorMessage(error, "Unable to load borrowings"),
+            message: getApiErrorMessage(error, "Unable to load borrowings"),
             type: "error",
           });
         }
@@ -220,8 +223,7 @@ const Borrowings = () => {
       setDetail(response.data);
     } catch (error) {
       showToast({
-        message:
-          getApiErrorMessage(error, "Unable to load borrowing details"),
+        message: getApiErrorMessage(error, "Unable to load borrowing details"),
         type: "error",
       });
     }
@@ -234,9 +236,7 @@ const Borrowings = () => {
       return;
     }
 
-    const currentSelection = items.find(
-      (item) => item._id === selected?._id,
-    );
+    const currentSelection = items.find((item) => item._id === selected?._id);
     if (!currentSelection) {
       void openDetail(items[0]);
     } else if (currentSelection !== selected) {
@@ -251,7 +251,10 @@ const Borrowings = () => {
   };
 
   const openRepaymentEdit = (repayment: any) => {
-    if (!detail?.borrowing?.accountId?.isActive || !repayment.accountId?.isActive) {
+    if (
+      !detail?.borrowing?.accountId?.isActive ||
+      !repayment.accountId?.isActive
+    ) {
       return;
     }
     setSelected(detail.borrowing);
@@ -272,8 +275,7 @@ const Borrowings = () => {
       }
     } catch (error) {
       showToast({
-        message:
-          getApiErrorMessage(error, "Unable to delete repayment"),
+        message: getApiErrorMessage(error, "Unable to delete repayment"),
         type: "error",
       });
     }
@@ -288,8 +290,7 @@ const Borrowings = () => {
       await loadData();
     } catch (error) {
       showToast({
-        message:
-          getApiErrorMessage(error, "Unable to delete borrowing"),
+        message: getApiErrorMessage(error, "Unable to delete borrowing"),
         type: "error",
       });
     }
@@ -337,17 +338,22 @@ const Borrowings = () => {
       .test(
         "not-future",
         "Date cannot be in the future",
-        (value) => !value || isValidNotFutureCalendarDate(value, localDateTime().date),
+        (value) =>
+          !value || isValidNotFutureCalendarDate(value, localDateTime().date),
       ),
     time: Yup.string()
       .required("Time is required")
-      .test("not-future", "Date and time cannot be in the future", function (value) {
-        return (
-          !this.parent.date ||
-          !value ||
-          new Date(`${this.parent.date}T${value}`).getTime() <= Date.now()
-        );
-      }),
+      .test(
+        "not-future",
+        "Date and time cannot be in the future",
+        function (value) {
+          return (
+            !this.parent.date ||
+            !value ||
+            new Date(`${this.parent.date}T${value}`).getTime() <= Date.now()
+          );
+        },
+      ),
     accountId: Yup.string().required("Receiving account is required"),
     notes: Yup.string().max(500, "Notes must be 500 characters or fewer"),
   });
@@ -418,7 +424,8 @@ const Borrowings = () => {
       id: "repaidPaise",
       header: "Repaid (₹)",
       headerClassName: "text-right",
-      className: "text-right font-medium tabular-nums whitespace-nowrap text-[#00696B] dark:text-[#44E2CD]",
+      className:
+        "text-right font-medium tabular-nums whitespace-nowrap text-[#00696B] dark:text-[#44E2CD]",
       cell: (row) => formatPaiseAsRupees(row.repaidPaise),
     },
     {
@@ -554,21 +561,17 @@ const Borrowings = () => {
     activeBorrowing?.amountPaise > 0
       ? Math.min(
           100,
-          Math.round(
-            (activeRepaidPaise / activeBorrowing.amountPaise) * 100,
-          ),
+          Math.round((activeRepaidPaise / activeBorrowing.amountPaise) * 100),
         )
       : 0;
   const otherOpenBorrowings = items.filter(
-    (item) =>
-      item._id !== activeBorrowing?._id && item.outstandingPaise > 0,
+    (item) => item._id !== activeBorrowing?._id && item.outstandingPaise > 0,
   );
 
   return (
-    <div className="-mx-4 -mt-20 min-h-screen space-y-6 bg-[#FAF8FF] px-4 pt-20 md:-mx-5 md:-mt-21 md:px-5 md:pt-21 lg:-mx-6 lg:px-6 dark:bg-[#0E1323]">
-      <div className="flex flex-col gap-4 py-2 lg:flex-row lg:items-center lg:justify-between">
+    <div className="min-h-screen  bg-[#FAF8FF] flex flex-col gap-6 dark:bg-[#0E1323]">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-         
           <h1 className="text-2xl font-semibold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] sm:text-3xl">
             Borrowed Money
           </h1>
@@ -576,44 +579,60 @@ const Borrowings = () => {
             Track personal loans, repayments, and outstanding liabilities.
           </p>
         </div>
-       
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard
-          label="Total Borrowed"
-          value={formatPaiseAsRupees(summary.totalBorrowedPaise)}
-          icon={<HandCoins className="h-5 w-5" />}
-          tone="primary"
-          note="Cumulative borrowing"
-        />
-        <SummaryCard
-          label="Total Repaid"
-          value={formatPaiseAsRupees(summary.totalRepaidPaise)}
-          icon={<CircleCheck className="h-5 w-5" />}
-          tone="secondary"
-          note={
-            summary.totalBorrowedPaise > 0
-              ? `${Math.round(
-                  (summary.totalRepaidPaise / summary.totalBorrowedPaise) * 100,
-                )}% of total borrowed`
-              : "No repayments yet"
-          }
-        />
-        <SummaryCard
-          label="Outstanding Liability"
-          value={formatPaiseAsRupees(summary.totalOutstandingPaise)}
-          icon={<TriangleAlert className="h-5 w-5" />}
-          tone="tertiary"
-          note="Remaining balance"
-        />
-        <SummaryCard
-          label="Borrowing Records"
-          value={meta.total.toLocaleString("en-IN")}
-          icon={<ChartNoAxesColumnIncreasing className="h-5 w-5" />}
-          tone="neutral"
-          note="Records in the current result"
-        />
+      <div
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-busy={loading}
+      >
+        {loading ? (
+          Array.from({ length: 4 }).map((_, index) => (
+            <SkeletonLoader
+              key={index}
+              type="card"
+              variant="finflow"
+              className="min-h-36"
+            />
+          ))
+        ) : (
+          <>
+            <SummaryCard
+              label="Total Borrowed"
+              value={formatPaiseAsRupees(summary.totalBorrowedPaise)}
+              icon={<HandCoins className="h-5 w-5" />}
+              tone="primary"
+              note="Cumulative borrowing"
+            />
+            <SummaryCard
+              label="Total Repaid"
+              value={formatPaiseAsRupees(summary.totalRepaidPaise)}
+              icon={<CircleCheck className="h-5 w-5" />}
+              tone="secondary"
+              note={
+                summary.totalBorrowedPaise > 0
+                  ? `${Math.round(
+                      (summary.totalRepaidPaise / summary.totalBorrowedPaise) *
+                        100,
+                    )}% of total borrowed`
+                  : "No repayments yet"
+              }
+            />
+            <SummaryCard
+              label="Outstanding Liability"
+              value={formatPaiseAsRupees(summary.totalOutstandingPaise)}
+              icon={<TriangleAlert className="h-5 w-5" />}
+              tone="tertiary"
+              note="Remaining balance"
+            />
+            <SummaryCard
+              label="Borrowing Records"
+              value={meta.total.toLocaleString("en-IN")}
+              icon={<ChartNoAxesColumnIncreasing className="h-5 w-5" />}
+              tone="neutral"
+              note="Records in the current result"
+            />
+          </>
+        )}
       </div>
 
       <DataTable
@@ -622,9 +641,7 @@ const Borrowings = () => {
         rows={items}
         rowKey={(row) => row._id}
         rowClassName={(row) =>
-          selected?._id === row._id
-            ? "bg-[#E2E7FF]/60 dark:bg-[#25293A]"
-            : ""
+          selected?._id === row._id ? "bg-[#E2E7FF]/60 dark:bg-[#25293A]" : ""
         }
         loading={loading}
         meta={meta}
@@ -683,7 +700,8 @@ const Borrowings = () => {
                     <BorrowingStatusBadge borrowing={activeBorrowing} />
                   </div>
                   <p className="mt-1 text-xs text-[#757683] dark:text-[#8F909F]">
-                    Borrowed {formattedBorrowingDate(activeBorrowing.occurredAt)}
+                    Borrowed{" "}
+                    {formattedBorrowingDate(activeBorrowing.occurredAt)}
                     {activeBorrowing.notes ? ` · ${activeBorrowing.notes}` : ""}
                   </p>
                 </div>
@@ -694,8 +712,7 @@ const Borrowings = () => {
                   onClick={() => void openRepayment(activeBorrowing)}
                   className="h-9 shrink-0 px-3 py-1.5 text-xs dark:bg-[#25293A] dark:text-[#B9C3FF]"
                 >
-                 Pay            {activeBorrowing.counterparty}
-
+                  Pay {activeBorrowing.counterparty}
                 </Button>
               ) : null}
             </div>
@@ -708,7 +725,9 @@ const Borrowings = () => {
               <DetailMetric
                 label="Receiving Account"
                 value={accountLabel(activeBorrowing.accountId)}
-                icon={<Landmark className="h-4 w-4 text-[#253C95] dark:text-[#B9C3FF]" />}
+                icon={
+                  <Landmark className="h-4 w-4 text-[#253C95] dark:text-[#B9C3FF]" />
+                }
               />
               <DetailMetric
                 label="Total Repaid"
@@ -811,7 +830,9 @@ const Borrowings = () => {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => setRepaymentDeleting(repayment)}
+                                  onClick={() =>
+                                    setRepaymentDeleting(repayment)
+                                  }
                                   className="rounded px-2 py-1 text-[11px] font-medium text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BA1A1A]/30 dark:text-[#FFB4AB] dark:hover:bg-[#93000A]/40"
                                 >
                                   Delete
@@ -902,7 +923,10 @@ const Borrowings = () => {
           validationSchema={borrowingSchema}
           validateOnBlur
           validateOnChange={false}
-          onSubmit={async (values, { setSubmitting, setFieldError, resetForm }) => {
+          onSubmit={async (
+            values,
+            { setSubmitting, setFieldError, resetForm },
+          ) => {
             const amountPaise = paiseFromRupees(values.amount);
             if (amountPaise === null) {
               setFieldError("amount", "Enter a valid positive amount");
@@ -913,7 +937,9 @@ const Borrowings = () => {
               const payload = {
                 counterparty: values.counterparty,
                 amountPaise,
-                occurredAt: new Date(`${values.date}T${values.time}`).toISOString(),
+                occurredAt: new Date(
+                  `${values.date}T${values.time}`,
+                ).toISOString(),
                 accountId: values.accountId,
                 notes: values.notes.trim() || undefined,
               };
@@ -930,8 +956,7 @@ const Borrowings = () => {
               await loadData();
             } catch (error) {
               showToast({
-                message:
-                  getApiErrorMessage(error, "Unable to save borrowing"),
+                message: getApiErrorMessage(error, "Unable to save borrowing"),
                 type: "error",
               });
             } finally {
@@ -1153,7 +1178,9 @@ const SummaryCard = ({
     <div className="relative flex min-h-36 flex-col justify-between overflow-hidden rounded-xl border border-[#C5C5D4]/20 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-[#2D3A54]/40 dark:bg-[#080D1D]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${style.label}`}>
+          <p
+            className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${style.label}`}
+          >
             {label}
           </p>
           <p className="mt-1 truncate text-3xl font-semibold tracking-tight text-[#131B2E] dark:text-[#DEE1F9] sm:text-4xl">
@@ -1169,7 +1196,9 @@ const SummaryCard = ({
             )}
           </p>
         </div>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${style.icon}`}>
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${style.icon}`}
+        >
           {icon}
         </span>
       </div>
@@ -1198,28 +1227,29 @@ const RepaymentModal = ({
       .required("Amount is required")
       .test("money", "Enter a valid positive amount", (value) => {
         const paise = paiseFromRupees(value || "");
-        return (
-          paise !== null &&
-          paise >= 1 &&
-          paise <= outstandingPaise
-        );
+        return paise !== null && paise >= 1 && paise <= outstandingPaise;
       }),
     date: Yup.string()
       .required("Date is required")
       .test(
         "not-future",
         "Date cannot be in the future",
-        (value) => !value || isValidNotFutureCalendarDate(value, localDateTime().date),
+        (value) =>
+          !value || isValidNotFutureCalendarDate(value, localDateTime().date),
       ),
     time: Yup.string()
       .required("Time is required")
-      .test("not-future", "Date and time cannot be in the future", function (value) {
-        return (
-          !this.parent.date ||
-          !value ||
-          new Date(`${this.parent.date}T${value}`).getTime() <= Date.now()
-        );
-      })
+      .test(
+        "not-future",
+        "Date and time cannot be in the future",
+        function (value) {
+          return (
+            !this.parent.date ||
+            !value ||
+            new Date(`${this.parent.date}T${value}`).getTime() <= Date.now()
+          );
+        },
+      )
       .test(
         "after-borrowing",
         "Repayment cannot be before the borrowing date",
@@ -1240,9 +1270,7 @@ const RepaymentModal = ({
       <Formik
         enableReinitialize
         initialValues={{
-          amount: repayment
-            ? (repayment.amountPaise / 100).toFixed(2)
-            : "",
+          amount: repayment ? (repayment.amountPaise / 100).toFixed(2) : "",
           date: dateTime.date,
           time: dateTime.time,
           accountId:
@@ -1288,8 +1316,7 @@ const RepaymentModal = ({
             await onSaved();
           } catch (error) {
             showToast({
-              message:
-                getApiErrorMessage(error, "Unable to record repayment"),
+              message: getApiErrorMessage(error, "Unable to record repayment"),
               type: "error",
             });
           } finally {
@@ -1329,11 +1356,7 @@ const RepaymentModal = ({
               />
               <FormikInput name="time" label="Time" type="time" required />
               <div className="sm:col-span-2">
-                <FormikTextarea
-                  name="notes"
-                  label="Notes"
-                  showLimit={500}
-                />
+                <FormikTextarea name="notes" label="Notes" showLimit={500} />
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">

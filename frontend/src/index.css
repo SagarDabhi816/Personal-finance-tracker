@@ -92,7 +92,7 @@ body {
     @apply transition-transform duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100;
   }
   body {
-    @apply relative z-1 min-h-screen font-sans font-normal text-[var(--color-text-primary)] antialiased transition-colors duration-200 selection:bg-[var(--color-accent)]/30 selection:text-[#241320];
+    @apply relative z-1 min-h-screen font-sans font-normal selection:bg-(--color-accent)/30 text-(--color-text-primary) antialiased transition-colors duration-200   selection:text-[#241320];
   }
   h1,
   h2,
@@ -153,12 +153,12 @@ body {
 }
 
 @utility fintech-card-hover {
-  @apply hover:-translate-y-0.5 hover:border-[var(--color-accent)]/50 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)];
+  @apply hover:-translate-y-0.5  hover:border-(--color-accent)/50 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)];
 }
 
 /* Enterprise Data Tables */
 table {
-  @apply w-full border-collapse text-sm text-[var(--color-text-primary)];
+  @apply w-full border-collapse text-sm text-(--color-text-primary);
 }
 
 thead.data-table-head {

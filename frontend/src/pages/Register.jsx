@@ -407,7 +407,7 @@ const Register = () => {
                   }}
                 >
                   {/* Accent top gradient bar — Stitch-specific to Register */}
-                  <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r  from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
+                  <div className="absolute inset-x-0 top-0 h-1.5  bg-linear-to-r  from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   <div
                     style={{
                       padding: "clamp(1.5rem, 4vw, 2.5rem)",
@@ -718,7 +718,7 @@ const Register = () => {
                       <div style={{ paddingTop: 8 }}>
                         <button
                           type="submit"
-                          disabled={isSubmitting}
+                          disabled={isSubmitting || !termsAccepted}
                           className="group relative flex w-full items-center justify-center overflow-hidden rounded-lg"
                           style={{
                             height: 44,
@@ -732,7 +732,7 @@ const Register = () => {
                             lineHeight: "24px",
                             letterSpacing: "-0.01em",
                             fontWeight: 600,
-                            cursor: isSubmitting ? "not-allowed" : "pointer",
+                            cursor: !termsAccepted ? "not-allowed" : "pointer",
                             boxShadow: isSubmitting ? "none" : C.actionShadow,
                             transition: "all 0.2s ease",
                             opacity: isSubmitting ? 0.8 : 1,

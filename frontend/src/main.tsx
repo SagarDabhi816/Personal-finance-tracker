@@ -15,7 +15,7 @@ const GOOGLE_CLIENT_ID = (
 ).env.VITE_GOOGLE_CLIENT_ID;
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  // <StrictMode>
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <BrowserRouter>
         <HelmetProvider>
@@ -28,5 +28,5 @@ createRoot(document.getElementById("root")!).render(
         </HelmetProvider>
       </BrowserRouter>
     </GoogleOAuthProvider>
-  </StrictMode>,
+  // </StrictMode>,
 );

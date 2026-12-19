@@ -50,7 +50,7 @@ const darkPalette = {
   primaryFixed: "#DEE1FF",
   onSecondary: "#003731",
   onPrimary: "#00218C",
-  error: "#FFB4AB",
+  error: "#f7634f",
   cardShadow: "0 20px 60px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3)",
   focusShadow: "0 0 0 3px rgba(185,195,255,0.25)",
   actionShadow: "0 4px 14px rgba(0,0,0,0.3)",

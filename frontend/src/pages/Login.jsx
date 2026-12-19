@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import api from "../api/axios";
@@ -91,7 +91,7 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse) => {
+  const handleGoogleSuccess = useCallback(async (credentialResponse) => {
     try {
       const credential = credentialResponse.credential;
 
@@ -116,7 +116,11 @@ const Login = () => {
     } finally {
       setIsGoogleSubmitting(false);
     }
-  };
+  }, [login, navigate]);
+
+  const handleGoogleError = useCallback(() => {
+    showToast("Google authentication failed.", "error");
+  }, []);
 
   // -------------------------------------------------------------------------
   // Render
@@ -214,7 +218,7 @@ const Login = () => {
                   }}
                 >
                   {" "}
-                  <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
+                  <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-linear-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   {/* ------------------------------------------------------ */}
                   {/* Brand logo presentation                                  */}
                   {/* ------------------------------------------------------ */}
@@ -239,9 +243,7 @@ const Login = () => {
                     <div className="flex min-h-11 w-full items-center justify-center">
                       <GoogleLogin
                         onSuccess={handleGoogleSuccess}
-                        onError={() =>
-                          showToast("Google authentication failed.", "error")
-                        }
+                        onError={handleGoogleError}
                         theme={isDark ? "filled_black" : "outline"}
                         size="large"
                         shape="rectangular"

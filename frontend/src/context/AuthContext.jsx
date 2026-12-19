@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../api/axios";
 import { AuthContext } from "./authStore";
 
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Login
-  const login = (data) => {
+  const login = useCallback((data) => {
     if (!data?.token || !data?.user) {
       console.error("Invalid login response");
       return false;
@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
     setUser(data.user);
 
     return true;
-  };
+  }, []);
 
   // Logout
   const logout = () => {

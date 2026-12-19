@@ -374,7 +374,7 @@ export default function TransactionPage({ kind }: Props) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-(--color-text-primary) tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-(--color-text-primary) tracking-tight">
             {title}
           </h1>
           <p className="mt-1 text-sm text-(--color-text-secondary)">

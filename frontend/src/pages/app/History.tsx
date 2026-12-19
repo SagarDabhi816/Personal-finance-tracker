@@ -291,23 +291,23 @@ const History = () => {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-(--color-text-primary)">
+          <h1 className="text-2xl sm:text-3xl font-bold text-(--color-text-primary)">
             Transaction History
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          <p className="mt-1 text-sm text-(--color-text-secondary)">
             Review and filter your complete financial ledger.
           </p>
         </div>
         <div className="flex gap-2">
           <Link
             to="/app/transfers"
-            className="rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-accent-subtle)]"
+            className="rounded-lg border border-(--color-border) px-3 py-2 text-sm font-medium text-(--color-text-primary) hover:bg-(--color-accent-subtle)"
           >
             New transfer
           </Link>
           <Link
             to="/app/deposits"
-            className="rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-accent-subtle)]"
+            className="rounded-lg border border-(--color-border) px-3 py-2 text-sm font-medium text-(--color-text-primary) hover:bg-(--color-accent-subtle)"
           >
             New deposit
           </Link>
@@ -329,7 +329,7 @@ const History = () => {
         onClearFilters={table.clearFilters}
         toolbarSecondary={
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 text-xs font-medium text-[var(--color-text-secondary)]">
+            <label className="grid gap-1 text-xs font-medium text-(--color-text-secondary)">
               From
               <input
                 type="date"
@@ -341,7 +341,7 @@ const History = () => {
                 className={dateInputClass}
               />
             </label>
-            <label className="grid gap-1 text-xs font-medium text-[var(--color-text-secondary)]">
+            <label className="grid gap-1 text-xs font-medium text-(--color-text-secondary)">
               To
               <input
                 type="date"
@@ -353,7 +353,7 @@ const History = () => {
                 className={dateInputClass}
               />
             </label>
-            <p className="pb-2 text-xs text-[var(--color-text-muted)]">
+            <p className="pb-2 text-xs text-(--color-text-muted)">
               Dates use your local calendar.
             </p>
             {dateFilterInvalid ? (
