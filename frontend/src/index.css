@@ -4,8 +4,9 @@
   font-family: "gilroy";
   src: url("./assets/fonts/Gilroy-Medium.e7e7c091.woff2") format("woff2");
   font-weight: 500; /* variable font */
+    font-style: normal;
+
   font-display: swap;
-  unicode-range: U+0000-00FF;
 }
 
 body {

@@ -7,7 +7,6 @@ import { showToast } from "../components/toaster/Toaster";
 import AuthPageHeader from "../components/auth/AuthPageHeader";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
-import finflowLogo from "../assets/logo/Mainlogo.png";
 
 // ---------------------------------------------------------------------------
 // Validation — mirrors the existing backend rules
@@ -30,8 +29,8 @@ export default function ForgotPassword() {
   const { resolvedTheme } = useTheme();
   const C = getAuthPalette(resolvedTheme);
   const isDark = resolvedTheme === "dark";
-  const [email, setEmail]           = useState("");
-  const [errors, setErrors]         = useState({});
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successEmail, setSuccessEmail] = useState(null); // non-null = show success state
 
@@ -45,7 +44,9 @@ export default function ForgotPassword() {
       return true;
     } catch (err) {
       const fieldErrors = {};
-      err.inner.forEach((e) => { fieldErrors[e.path] = e.message; });
+      err.inner.forEach((e) => {
+        fieldErrors[e.path] = e.message;
+      });
       setErrors(fieldErrors);
       return false;
     }
@@ -87,14 +88,20 @@ export default function ForgotPassword() {
   // Shared input focus / blur handlers
   // -------------------------------------------------------------------------
   const onFocus = (e) => {
-    e.target.style.background   = C.surfaceContainerLowest;
-    e.target.style.border       = `1.5px solid ${C.primary}`;
-    e.target.style.boxShadow    = C.focusShadow;
+    e.target.style.background = C.surfaceContainerLowest;
+    e.target.style.border = `1.5px solid ${C.primary}`;
+    e.target.style.boxShadow = C.focusShadow;
   };
   const onBlur = (hasError) => (e) => {
-    e.target.style.background   = hasError ? (isDark ? "#2D1B25" : "#FFF5F5") : C.surfaceContainerLow;
-    e.target.style.border       = hasError ? `1.5px solid ${C.error}` : "1.5px solid transparent";
-    e.target.style.boxShadow    = "none";
+    e.target.style.background = hasError
+      ? isDark
+        ? "#2D1B25"
+        : "#FFF5F5"
+      : C.surfaceContainerLow;
+    e.target.style.border = hasError
+      ? `1.5px solid ${C.error}`
+      : "1.5px solid transparent";
+    e.target.style.boxShadow = "none";
   };
 
   // -------------------------------------------------------------------------
@@ -122,24 +129,42 @@ export default function ForgotPassword() {
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div
             style={{
-              position: "absolute", top: "-18%", left: "-10%",
-              width: 580, height: 580, borderRadius: "50%",
-              background: C.primaryFixed, filter: "blur(120px)", opacity: isDark ? 0.15 : 0.4,
+              position: "absolute",
+              top: "-18%",
+              left: "-10%",
+              width: 580,
+              height: 580,
+              borderRadius: "50%",
+              background: C.primaryFixed,
+              filter: "blur(120px)",
+              opacity: isDark ? 0.15 : 0.4,
             }}
           />
           <div
             style={{
-              position: "absolute", bottom: "-20%", right: "-12%",
-              width: 620, height: 620, borderRadius: "50%",
-              background: C.secondaryContainer, filter: "blur(140px)", opacity: isDark ? 0.1 : 0.35,
+              position: "absolute",
+              bottom: "-20%",
+              right: "-12%",
+              width: 620,
+              height: 620,
+              borderRadius: "50%",
+              background: C.secondaryContainer,
+              filter: "blur(140px)",
+              opacity: isDark ? 0.1 : 0.35,
             }}
           />
           <div
             style={{
-              position: "absolute", top: "50%", left: "50%",
+              position: "absolute",
+              top: "50%",
+              left: "50%",
               transform: "translate(-50%, -50%)",
-              width: 720, height: 720, borderRadius: "50%",
-              background: C.surfaceContainerLow, filter: "blur(100px)", opacity: 0.4,
+              width: 720,
+              height: 720,
+              borderRadius: "50%",
+              background: C.surfaceContainerLow,
+              filter: "blur(100px)",
+              opacity: 0.4,
             }}
           />
         </div>
@@ -156,18 +181,24 @@ export default function ForgotPassword() {
           {/* ---- Main ---------------------------------------------------- */}
           <main className="flex flex-1 w-full items-center justify-center py-8">
             <div className="flex w-full flex-col items-center justify-center">
-
               {/* Card wrapper with ambient glows */}
               <div className="relative w-full max-w-[480px]">
-
                 {/* Card-level ambient glows */}
                 <div
                   className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
-                  style={{ background: C.secondaryContainer, filter: "blur(48px)", opacity: isDark ? 0.15 : 0.4 }}
+                  style={{
+                    background: C.secondaryContainer,
+                    filter: "blur(48px)",
+                    opacity: isDark ? 0.15 : 0.4,
+                  }}
                 />
                 <div
                   className="pointer-events-none absolute -bottom-8 -right-10 h-72 w-72 rounded-full"
-                  style={{ background: C.primaryFixed, filter: "blur(48px)", opacity: isDark ? 0.2 : 0.45 }}
+                  style={{
+                    background: C.primaryFixed,
+                    filter: "blur(48px)",
+                    opacity: isDark ? 0.2 : 0.45,
+                  }}
                 />
 
                 {/* ------------------------------------------------------ */}
@@ -187,38 +218,24 @@ export default function ForgotPassword() {
                   {/* ---------------------------------------------------- */}
                   <div className="mb-8 flex flex-col items-center text-center">
                     {/* Logo */}
-                   <div className="group relative mb-5 cursor-pointer">
-                                         <img
-                                           src={finflowLogo}
-                                           alt="Finflow Logo"
-                                           className="relative object-contain transition-transform duration-300 group-hover:scale-105"
-                                           style={{ width: 130, height: 130, borderRadius: "50%" }}
-                                         />
-                                       </div>
-
-                    {/* Category pill */}
-                    <span
-                      className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 uppercase"
-                      style={{
-                        background: C.surfaceContainer,
-                        color: C.secondary,
-                        fontSize: 11, lineHeight: "14px",
-                        letterSpacing: "0.04em", fontWeight: 600,
-                      }}
-                    >
-                      <span
-                        className="inline-block rounded-full"
-                        style={{ width: 6, height: 6, background: C.secondary }}
+                    <div className="group relative mb-5 cursor-pointer">
+                      <img
+                        src="logos/finflow-logo.svg"
+                        alt="Finflow Logo"
+                        className="relative object-contain transition-transform duration-300 group-hover:scale-105"
+                        style={{ width: 90, height: 90 }}
                       />
-                      Account Recovery
-                    </span>
+                    </div>
 
                     {/* Headline */}
                     <h1
                       style={{
-                        fontSize: 30, lineHeight: "38px",
-                        letterSpacing: "-0.02em", fontWeight: 600,
-                        color: C.onSurface, margin: 0,
+                        fontSize: 30,
+                        lineHeight: "38px",
+                        letterSpacing: "-0.02em",
+                        fontWeight: 600,
+                        color: C.onSurface,
+                        margin: 0,
                       }}
                     >
                       Forgot Your Password?
@@ -227,9 +244,11 @@ export default function ForgotPassword() {
                     {/* Sub-headline */}
                     <p
                       style={{
-                        fontSize: 14, lineHeight: "20px",
+                        fontSize: 14,
+                        lineHeight: "20px",
                         color: C.onSurfaceVariant,
-                        marginTop: 6, maxWidth: 340,
+                        marginTop: 6,
+                        maxWidth: 340,
                       }}
                     >
                       No worries. Enter the email address associated with your
@@ -249,7 +268,8 @@ export default function ForgotPassword() {
                       <div
                         className="flex items-center justify-center rounded-full mb-4"
                         style={{
-                          width: 56, height: 56,
+                          width: 56,
+                          height: 56,
                           background: C.secondary,
                           boxShadow: "0 4px 14px rgba(0,105,107,0.3)",
                         }}
@@ -264,8 +284,10 @@ export default function ForgotPassword() {
 
                       <p
                         style={{
-                          fontSize: 16, lineHeight: "24px",
-                          fontWeight: 600, color: C.onSurface,
+                          fontSize: 16,
+                          lineHeight: "24px",
+                          fontWeight: 600,
+                          color: C.onSurface,
                           marginBottom: 8,
                         }}
                       >
@@ -273,17 +295,19 @@ export default function ForgotPassword() {
                       </p>
                       <p
                         style={{
-                          fontSize: 13, lineHeight: "18px",
+                          fontSize: 13,
+                          lineHeight: "18px",
                           color: C.onSurfaceVariant,
-                          maxWidth: 300, marginBottom: 20,
+                          maxWidth: 300,
+                          marginBottom: 20,
                         }}
                       >
                         If{" "}
                         <span style={{ fontWeight: 600, color: C.onSurface }}>
                           {successEmail}
                         </span>{" "}
-                        is registered, password reset instructions have been sent.
-                        Check your inbox or spam folder.
+                        is registered, password reset instructions have been
+                        sent. Check your inbox or spam folder.
                       </p>
 
                       {/* Try another email */}
@@ -296,12 +320,18 @@ export default function ForgotPassword() {
                           border: "none",
                           cursor: "pointer",
                           color: C.primary,
-                          fontSize: 13, lineHeight: "18px", fontWeight: 500,
+                          fontSize: 13,
+                          lineHeight: "18px",
+                          fontWeight: 500,
                           fontFamily: "inherit",
                           transition: "text-decoration 0.15s",
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
-                        onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
+                        onMouseEnter={(e) =>
+                          (e.currentTarget.style.textDecoration = "underline")
+                        }
+                        onMouseLeave={(e) =>
+                          (e.currentTarget.style.textDecoration = "none")
+                        }
                       >
                         <span
                           className="material-symbols-outlined"
@@ -316,14 +346,20 @@ export default function ForgotPassword() {
                     /* ---------------------------------------------------- */
                     /* FORM STATE                                             */
                     /* ---------------------------------------------------- */
-                    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                    <form
+                      onSubmit={handleSubmit}
+                      noValidate
+                      className="flex flex-col gap-4"
+                    >
                       {/* Email field */}
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="forgot-email"
                           style={{
-                            fontSize: 13, lineHeight: "18px",
-                            fontWeight: 500, letterSpacing: "0.01em",
+                            fontSize: 13,
+                            lineHeight: "18px",
+                            fontWeight: 500,
+                            letterSpacing: "0.01em",
                             color: C.onSurface,
                           }}
                         >
@@ -353,7 +389,9 @@ export default function ForgotPassword() {
                               paddingLeft: 40,
                               paddingRight: 14,
                               background: errors.email
-                                ? isDark ? "#2D1B25" : "#FFF5F5"
+                                ? isDark
+                                  ? "#2D1B25"
+                                  : "#FFF5F5"
                                 : C.surfaceContainerLow,
                               color: C.onSurface,
                               fontSize: 14,
@@ -373,7 +411,13 @@ export default function ForgotPassword() {
                         </div>
 
                         {errors.email && (
-                          <span style={{ fontSize: 12, color: C.error, fontWeight: 500 }}>
+                          <span
+                            style={{
+                              fontSize: 12,
+                              color: C.error,
+                              fontWeight: 500,
+                            }}
+                          >
                             {errors.email}
                           </span>
                         )}
@@ -387,16 +431,18 @@ export default function ForgotPassword() {
                           className="group relative flex w-full items-center justify-center overflow-hidden rounded-lg"
                           style={{
                             height: 44,
-                            background: isSubmitting ? C.onSurfaceVariant : C.primary,
+                            background: isSubmitting
+                              ? C.onSurfaceVariant
+                              : C.primary,
                             border: "none",
                             color: C.onPrimary,
                             fontFamily: "inherit",
-                            fontSize: 16, lineHeight: "24px",
-                            letterSpacing: "-0.01em", fontWeight: 600,
+                            fontSize: 16,
+                            lineHeight: "24px",
+                            letterSpacing: "-0.01em",
+                            fontWeight: 600,
                             cursor: isSubmitting ? "not-allowed" : "pointer",
-                            boxShadow: isSubmitting
-                              ? "none"
-                              : C.actionShadow,
+                            boxShadow: isSubmitting ? "none" : C.actionShadow,
                             transition: "all 0.2s ease",
                             opacity: isSubmitting ? 0.8 : 1,
                           }}
@@ -405,12 +451,12 @@ export default function ForgotPassword() {
                               e.currentTarget.style.boxShadow =
                                 C.actionHoverShadow;
                             if (!isSubmitting)
-                              e.currentTarget.style.background = C.primaryContainer;
+                              e.currentTarget.style.background =
+                                C.primaryContainer;
                           }}
                           onMouseLeave={(e) => {
                             if (!isSubmitting)
-                              e.currentTarget.style.boxShadow =
-                                C.actionShadow;
+                              e.currentTarget.style.boxShadow = C.actionShadow;
                             if (!isSubmitting)
                               e.currentTarget.style.background = C.primary;
                           }}
@@ -488,17 +534,22 @@ export default function ForgotPassword() {
                   <div className="mt-6 text-center">
                     <p
                       style={{
-                        fontSize: 14, lineHeight: "20px",
-                        color: C.onSurfaceVariant, margin: 0,
+                        fontSize: 14,
+                        lineHeight: "20px",
+                        color: C.onSurfaceVariant,
+                        margin: 0,
                       }}
                     >
                       Remembered your password?{" "}
                       <Link
                         to="/login"
                         style={{
-                          fontSize: 13, lineHeight: "18px",
-                          fontWeight: 600, color: C.primary,
-                          textDecoration: "none", marginLeft: 4,
+                          fontSize: 13,
+                          lineHeight: "18px",
+                          fontWeight: 600,
+                          color: C.primary,
+                          textDecoration: "none",
+                          marginLeft: 4,
                         }}
                         onMouseEnter={(e) =>
                           (e.currentTarget.style.textDecoration = "underline")
@@ -521,7 +572,11 @@ export default function ForgotPassword() {
           {/* ---- Footer (identical to Login / ResetPassword) ------------- */}
           <footer
             className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 py-4 sm:flex-row"
-            style={{ fontSize: 12, lineHeight: "16px", color: C.onSurfaceVariant }}
+            style={{
+              fontSize: 12,
+              lineHeight: "16px",
+              color: C.onSurfaceVariant,
+            }}
           >
             <p style={{ margin: 0 }}>
               © 2027 Finflow Technologies. All rights reserved.
@@ -535,7 +590,9 @@ export default function ForgotPassword() {
                 { label: "Security" },
               ].map((item, i) =>
                 item.separator ? (
-                  <span key={i} style={{ color: C.outlineVariant }}>•</span>
+                  <span key={i} style={{ color: C.outlineVariant }}>
+                    •
+                  </span>
                 ) : (
                   <a
                     key={i}
@@ -545,14 +602,16 @@ export default function ForgotPassword() {
                       textDecoration: "none",
                       transition: "color 0.15s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = C.primary)}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.color = C.primary)
+                    }
                     onMouseLeave={(e) =>
                       (e.currentTarget.style.color = C.onSurfaceVariant)
                     }
                   >
                     {item.label}
                   </a>
-                )
+                ),
               )}
             </div>
           </footer>

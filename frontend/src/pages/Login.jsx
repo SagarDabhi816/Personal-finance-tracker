@@ -5,10 +5,8 @@ import api from "../api/axios";
 import { useAuth } from "../context/authStore";
 import PageMeta from "../components/common/PageMeta.tsx";
 import { showToast } from "../components/toaster/Toaster";
-// import AuthPageHeader from "../components/auth/AuthPageHeader";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
-import finflowLogo from "../assets/logo/Mainlogo.png";
 import AuthPageHeader from "../components/auth/AuthPageHeader.tsx";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -222,14 +220,14 @@ const Login = () => {
                   {/* ------------------------------------------------------ */}
                   {/* Brand logo presentation                                  */}
                   {/* ------------------------------------------------------ */}
-                  <div className="flex flex-col items-center text-center">
+                  <div className="flex flex-col items-center text-center gap-4">
                     {/* Logo with glow */}
                     <div className="group relative cursor-pointer">
                       <img
-                        src={finflowLogo}
+                        src="logos/finflow-logo.svg"
                         alt="Finflow Logo"
                         className="relative object-contain transition-transform duration-300 group-hover:scale-105"
-                        style={{ width: 130, height: 130, borderRadius: "50%" }}
+                        style={{ width: 90, height: 90,  }}
                       />
                     </div>
 
@@ -252,12 +250,7 @@ const Login = () => {
                       />
                     </div>
 
-                    <p
-                      className="m-0 text-center text-[11px] leading-3.5"
-                      style={{ color: C.outline }}
-                    >
-                      Sign in securely with your Google account
-                    </p>
+                   
                   </div>
                   {/* Divider */}
                   <div className="relative my-6 flex items-center justify-center">
@@ -272,7 +265,7 @@ const Login = () => {
                         color: C.onSurfaceVariant,
                       }}
                     >
-                      Continue with email
+                      Or Continue with email
                     </span>
                   </div>
                   {/* ------------------------------------------------------ */}

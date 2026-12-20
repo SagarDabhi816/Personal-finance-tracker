@@ -5,10 +5,8 @@ import api from "../api/axios";
 import { useAuth } from "../context/authStore";
 import PageMeta from "../components/common/PageMeta.tsx";
 import { showToast } from "../components/toaster/Toaster";
-// import AuthPageHeader from "../components/auth/AuthPageHeader";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
-import finflowLogo from "../assets/logo/Mainlogo.png";
 import AuthPageHeader from "../components/auth/AuthPageHeader.tsx";
 
 // ---------------------------------------------------------------------------
@@ -422,14 +420,10 @@ const Register = () => {
                       <div className="group relative mb-4">
                         <div
                           className="relative flex items-center justify-center overflow-hidden rounded-xl"
-                          style={{
-                            width: 130,
-                            height: 130,
-                            borderRadius: "50%",
-                          }}
+                          style={{ width: 90, height: 90 }}
                         >
                           <img
-                            src={finflowLogo}
+                            src="logos/finflow-logo.svg"
                             alt="Finflow Logo"
                             className="h-full w-full object-contain"
                           />
@@ -494,17 +488,6 @@ const Register = () => {
                         </svg>
                         <span>Continue with Google</span>
                       </button>
-                      <p
-                        className="mt-1.5 text-center"
-                        style={{
-                          fontSize: 11,
-                          color: C.outline,
-                          lineHeight: "14px",
-                        }}
-                      >
-                        Google Sign-In is not available for now — use email and
-                        password below.
-                      </p>
                     </div>
 
                     {/* Divider — "or register with email"                     */}
@@ -529,7 +512,7 @@ const Register = () => {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        Register with email
+                        Or Register with email
                       </span>
                     </div>
 

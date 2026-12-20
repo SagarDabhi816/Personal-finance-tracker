@@ -1187,7 +1187,7 @@ const SummaryCard = ({
             {formattedAmount ? (
               <>
                 {formattedAmount[1]}
-                <span className="text-sm font-medium text-[#757683] dark:text-[#8F909F]">
+                <span className="text-sm font-medium text-[#757683] tracking-wider dark:text-[#8F909F]">
                   {formattedAmount[2]}
                 </span>
               </>

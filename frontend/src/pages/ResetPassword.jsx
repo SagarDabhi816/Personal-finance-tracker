@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import * as Yup from "yup";
-import api from "../api/axios";
+import api from "../api/axios.js";
 import PageMeta from "../components/common/PageMeta.tsx";
-import { showToast } from "../components/toaster/Toaster";
-import AuthPageHeader from "../components/auth/AuthPageHeader";
-import { getAuthPalette } from "../components/auth/authPalette";
-import { useTheme } from "../context/ThemeContext";
-import finflowLogo from "../assets/logo/Mainlogo.png";
+import { showToast } from "../components/toaster/Toaster.tsx";
+import AuthPageHeader from "../components/auth/AuthPageHeader.tsx";
+import { getAuthPalette } from "../components/auth/authPalette.ts";
+import { useTheme } from "../context/ThemeContext.tsx";
 
 // ---------------------------------------------------------------------------
 // Validation — mirrors the existing backend rules (min 6, max 128)
@@ -28,14 +27,29 @@ const resetSchema = Yup.object({
 // ---------------------------------------------------------------------------
 // Reusable styled password input — same look as Login page
 // ---------------------------------------------------------------------------
-function PasswordField({ id, label, placeholder, value, onChange, showPw, onToggle, error, palette, isDark }) {
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  showPw,
+  onToggle,
+  error,
+  palette,
+  isDark,
+}) {
   const C = palette;
   const baseInputStyle = {
     width: "100%",
     height: 40,
     paddingLeft: 40,
     paddingRight: 42,
-    background: error ? (isDark ? "#2D1B25" : "#FFF5F5") : C.surfaceContainerLow,
+    background: error
+      ? isDark
+        ? "#2D1B25"
+        : "#FFF5F5"
+      : C.surfaceContainerLow,
     color: C.onSurface,
     fontSize: 14,
     lineHeight: "20px",
@@ -88,7 +102,9 @@ function PasswordField({ id, label, placeholder, value, onChange, showPw, onTogg
           }}
           onBlur={(e) => {
             e.target.style.background = error
-              ? isDark ? "#2D1B25" : "#FFF5F5"
+              ? isDark
+                ? "#2D1B25"
+                : "#FFF5F5"
               : C.surfaceContainerLow;
             e.target.style.border = error
               ? `1.5px solid ${C.error}`
@@ -115,7 +131,9 @@ function PasswordField({ id, label, placeholder, value, onChange, showPw, onTogg
             transition: "color 0.15s",
           }}
           onMouseEnter={(e) => (e.currentTarget.style.color = C.onSurface)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = C.onSurfaceVariant)}
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.color = C.onSurfaceVariant)
+          }
         >
           <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
             {showPw ? "visibility_off" : "visibility"}
@@ -142,24 +160,29 @@ export default function ResetPassword() {
   const { token } = useParams();
   const navigate = useNavigate();
 
-  const [password, setPassword]               = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword]       = useState(false);
-  const [showConfirm, setShowConfirm]         = useState(false);
-  const [errors, setErrors]                   = useState({});
-  const [isSubmitting, setIsSubmitting]       = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // -------------------------------------------------------------------------
   // Validation
   // -------------------------------------------------------------------------
   const validate = async () => {
     try {
-      await resetSchema.validate({ password, confirmPassword }, { abortEarly: false });
+      await resetSchema.validate(
+        { password, confirmPassword },
+        { abortEarly: false },
+      );
       setErrors({});
       return true;
     } catch (err) {
       const fieldErrors = {};
-      err.inner.forEach((e) => { fieldErrors[e.path] = e.message; });
+      err.inner.forEach((e) => {
+        fieldErrors[e.path] = e.message;
+      });
       setErrors(fieldErrors);
       return false;
     }
@@ -186,7 +209,8 @@ export default function ResetPassword() {
     } catch (error) {
       showToast({
         message:
-          error.response?.data?.message || "Unable to reset password. The link may have expired.",
+          error.response?.data?.message ||
+          "Unable to reset password. The link may have expired.",
         type: "error",
       });
     } finally {
@@ -274,10 +298,8 @@ export default function ResetPassword() {
           {/* ---- Main ---------------------------------------------------- */}
           <main className="flex flex-1 w-full items-center justify-center py-8">
             <div className="flex w-full flex-col items-center justify-center">
-
               {/* Card wrapper with ambient brand glows */}
-              <div className="relative w-full max-w-[480px]">
-
+              <div className="relative w-full max-w-120">
                 {/* Card-level ambient glows */}
                 <div
                   className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
@@ -323,10 +345,10 @@ export default function ResetPassword() {
                         }}
                       />
                       <img
-                        src={finflowLogo}
+                        src="logos/finflow-logo.svg"
                         alt="Finflow Logo"
                         className="relative object-contain transition-transform duration-300 group-hover:scale-105"
-                        style={{ width: 96, height: 96, borderRadius: "50%" }}
+                        style={{ width: 90, height: 90 }}
                       />
                     </div>
 
@@ -434,7 +456,9 @@ export default function ResetPassword() {
                         className="group relative flex w-full items-center justify-center overflow-hidden rounded-lg"
                         style={{
                           height: 44,
-                          background: isSubmitting ? C.onSurfaceVariant : C.primary,
+                          background: isSubmitting
+                            ? C.onSurfaceVariant
+                            : C.primary,
                           border: "none",
                           color: C.onPrimary,
                           fontFamily: "inherit",
@@ -443,9 +467,7 @@ export default function ResetPassword() {
                           letterSpacing: "-0.01em",
                           fontWeight: 600,
                           cursor: isSubmitting ? "not-allowed" : "pointer",
-                          boxShadow: isSubmitting
-                            ? "none"
-                            : C.actionShadow,
+                          boxShadow: isSubmitting ? "none" : C.actionShadow,
                           transition: "all 0.2s ease",
                           opacity: isSubmitting ? 0.8 : 1,
                         }}
@@ -454,12 +476,12 @@ export default function ResetPassword() {
                             e.currentTarget.style.boxShadow =
                               C.actionHoverShadow;
                           if (!isSubmitting)
-                            e.currentTarget.style.background = C.primaryContainer;
+                            e.currentTarget.style.background =
+                              C.primaryContainer;
                         }}
                         onMouseLeave={(e) => {
                           if (!isSubmitting)
-                            e.currentTarget.style.boxShadow =
-                              C.actionShadow;
+                            e.currentTarget.style.boxShadow = C.actionShadow;
                           if (!isSubmitting)
                             e.currentTarget.style.background = C.primary;
                         }}
@@ -596,7 +618,9 @@ export default function ResetPassword() {
                 { label: "Security" },
               ].map((item, i) =>
                 item.separator ? (
-                  <span key={i} style={{ color: C.outlineVariant }}>•</span>
+                  <span key={i} style={{ color: C.outlineVariant }}>
+                    •
+                  </span>
                 ) : (
                   <a
                     key={i}
@@ -606,14 +630,16 @@ export default function ResetPassword() {
                       textDecoration: "none",
                       transition: "color 0.15s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = C.primary)}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.color = C.primary)
+                    }
                     onMouseLeave={(e) =>
                       (e.currentTarget.style.color = C.onSurfaceVariant)
                     }
                   >
                     {item.label}
                   </a>
-                )
+                ),
               )}
             </div>
           </footer>
