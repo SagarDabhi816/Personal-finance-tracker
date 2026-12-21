@@ -40,7 +40,6 @@ const Login = () => {
   // Form state
   const [email, setEmail] = useState("sagardabhi802@gmail.com");
   const [password, setPassword] = useState("Admin@123");
-  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,32 +88,32 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSuccess = useCallback(async (credentialResponse) => {
-    try {
-      const credential = credentialResponse.credential;
+  const handleGoogleSuccess = useCallback(
+    async (credentialResponse) => {
+      try {
+        const credential = credentialResponse.credential;
 
-      if (!credential) {
-        showToast("Google authentication failed.", "error");
-        return;
+        if (!credential) {
+          showToast("Google authentication failed.", "error");
+          return;
+        }
+
+        const response = await api.post("/auth/google", { credential });
+
+        login(response.data);
+
+        showToast("Login successful!", "success");
+        navigate("/app", { replace: true });
+      } catch (error) {
+        showToast(
+          error.response?.data?.message || "Google login failed.",
+          "error",
+        );
+      } finally {
       }
-
-      setIsGoogleSubmitting(true);
-
-      const response = await api.post("/auth/google", { credential });
-
-      login(response.data);
-
-      showToast("Login successful!", "success");
-      navigate("/app", { replace: true });
-    } catch (error) {
-      showToast(
-        error.response?.data?.message || "Google login failed.",
-        "error",
-      );
-    } finally {
-      setIsGoogleSubmitting(false);
-    }
-  }, [login, navigate]);
+    },
+    [login, navigate],
+  );
 
   const handleGoogleError = useCallback(() => {
     showToast("Google authentication failed.", "error");
@@ -215,7 +214,6 @@ const Login = () => {
                     boxShadow: C.cardShadow,
                   }}
                 >
-                  {" "}
                   <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-linear-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   {/* ------------------------------------------------------ */}
                   {/* Brand logo presentation                                  */}
@@ -226,8 +224,7 @@ const Login = () => {
                       <img
                         src="logos/finflow-logo.svg"
                         alt="Finflow Logo"
-                        className="relative object-contain transition-transform duration-300 group-hover:scale-105"
-                        style={{ width: 90, height: 90,  }}
+                        className="relative w-22.5 h-22.5 object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
 
@@ -244,14 +241,13 @@ const Login = () => {
                         onError={handleGoogleError}
                         theme={isDark ? "filled_black" : "outline"}
                         size="large"
-                        shape="rectangular"
+                        shape="circle"
                         text="continue_with"
                         width={320}
                       />
                     </div>
-
-                   
                   </div>
+
                   {/* Divider */}
                   <div className="relative my-6 flex items-center justify-center">
                     <div

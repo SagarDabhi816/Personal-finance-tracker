@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/authController.js");
+const { loginSlowDown, loginLimiter } = require("../middleware/rateLimiter.js");
 const protect = require("../middleware/auth.js");
 
 router.post("/register", authController.registerUser);
-router.post("/login", authController.loginUser);
-router.post("/google", authController.googleLogin);
+router.post("/login", loginSlowDown, loginLimiter, authController.loginUser);
+router.post("/google",loginLimiter, authController.googleLogin);
 router.post("/logout", protect, authController.logoutUser);
 router.get("/me", protect, authController.getCurrentUser);
 router.post("/forgot-password", authController.forgotPassword);

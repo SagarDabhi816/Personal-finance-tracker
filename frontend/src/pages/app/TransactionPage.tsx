@@ -564,7 +564,7 @@ export default function TransactionPage({ kind }: Props) {
             </h2>
             <dl className="grid gap-3 sm:grid-cols-2">
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Amount
                 </dt>
                 <dd className="font-semibold">
@@ -572,31 +572,31 @@ export default function TransactionPage({ kind }: Props) {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Date and time
                 </dt>
                 <dd>{new Date(details.occurredAt).toLocaleString("en-IN")}</dd>
               </div>
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Category
                 </dt>
                 <dd>{details.category}</dd>
               </div>
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Account
                 </dt>
                 <dd>{accountLabel(details.accountId)}</dd>
               </div>
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Payment method
                 </dt>
                 <dd>{details.paymentMethodId.label}</dd>
               </div>
               <div>
-                <dt className="text-sm text-[var(--color-text-secondary)]">
+                <dt className="text-sm text-(--color-text-secondary)">
                   Description / source
                 </dt>
                 <dd>{details.counterparty || "—"}</dd>

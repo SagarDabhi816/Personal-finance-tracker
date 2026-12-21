@@ -2,10 +2,9 @@
 
 @font-face {
   font-family: "gilroy";
-  src: url("./assets/fonts/Gilroy-Medium.e7e7c091.woff2") format("woff2");
+  src: url("/fonts/Gilroy-Medium.e7e7c091.woff2") format("woff2");
   font-weight: 500; /* variable font */
-    font-style: normal;
-
+  font-style: normal;
   font-display: swap;
 }
 
@@ -170,4 +169,3 @@ thead.data-table-head {
 .dark thead.data-table-head {
   background-color: #0b101a !important;
 }
-

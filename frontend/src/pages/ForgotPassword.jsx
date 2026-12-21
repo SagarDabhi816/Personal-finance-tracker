@@ -182,8 +182,8 @@ export default function ForgotPassword() {
           <main className="flex flex-1 w-full items-center justify-center py-8">
             <div className="flex w-full flex-col items-center justify-center">
               {/* Card wrapper with ambient glows */}
-              <div className="relative w-full max-w-[480px]">
-                {/* Card-level ambient glows */}
+              <div className="relative w-full max-w-120">
+                {/*Left-top , right-bottom corner Card-level ambient glows */}
                 <div
                   className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
                   style={{
@@ -205,7 +205,7 @@ export default function ForgotPassword() {
                 {/* Authentication Card                                      */}
                 {/* ------------------------------------------------------ */}
                 <div
-                  className="relative flex flex-col rounded-xl border"
+                  className="relative flex flex-col rounded-xl border overflow-hidden"
                   style={{
                     background: C.surfaceContainerLowest,
                     padding: "clamp(1.5rem, 4vw, 2.5rem)",
@@ -213,6 +213,8 @@ export default function ForgotPassword() {
                     boxShadow: C.cardShadow,
                   }}
                 >
+                  <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-linear-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
+
                   {/* ---------------------------------------------------- */}
                   {/* Branding section                                       */}
                   {/* ---------------------------------------------------- */}

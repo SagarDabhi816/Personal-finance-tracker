@@ -12,10 +12,12 @@ const dashboardRoutes = require("./routes/dashboardRoutes.js");
 const cardPaymentRoutes = require("./routes/cardPaymentRoutes.js");
 const transferRoutes = require("./routes/transferRoutes.js");
 const depositRoutes = require("./routes/depositRoutes.js");
+const frontUrl = process.env.FRONT_URL;
+const path = require("path");
 app.use(express.json());
 app.use(
   cors({
-    origin: ["http://localhost:5173"],
+    origin: [frontUrl, "http://localhost:5173"].filter(Boolean),
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -23,7 +25,7 @@ app.use(
 );
 
 app.get("/", (req, res) => {
-  res.send("Backend is running");
+  res.send("Backend is live");
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/accounts", accountRoutes);
@@ -37,5 +39,10 @@ app.use("/api/transfers", transferRoutes);
 app.use("/api/deposits", depositRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/transactions", require("./routes/dashboardRoutes.js"));
+app.use(express.static(path.join(__dirname, "../public")));
+
+app.get(/^\/(?!api).*/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../public/index.html"));
+});
 
 module.exports = app;

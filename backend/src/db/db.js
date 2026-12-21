@@ -7,8 +7,6 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
     });
-
-    console.log("MongoDB Connection Successfull");
   } catch (err) {
     console.error("MongoDB Connection Failed:", err.message);
     process.exit(1);

@@ -19,7 +19,6 @@ import EmptyState from "../../components/common/EmptyState";
 import ErrorState from "../../components/common/ErrorState";
 import PageMeta from "../../components/common/PageMeta";
 import SkeletonLoader from "../../components/common/SkeletonLoader";
-import { useTheme } from "../../context/ThemeContext";
 import { formatPaiseAsRupees } from "../../utils/money";
 import {
   localDateRangeToUtc,
@@ -133,8 +132,6 @@ const MetricCard = ({ title, value, detail, icon: Icon, tone = "neutral" }) => {
 };
 
 const Dashboard = () => {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const [rangePreset, setRangePreset] = useState("this_month");
   const [selectedMonth, setSelectedMonth] = useState(currentMonthValue());
   const [customStart, setCustomStart] = useState(localDateValue());
@@ -208,18 +205,6 @@ const Dashboard = () => {
     return "Custom date range";
   }, [rangePreset, selectedMonth, customStart, customEnd]);
 
-  const chartData = useMemo(
-    () => [
-      { name: "Income", amountPaise: summary?.incomePaise || 0 },
-      { name: "Expenses", amountPaise: summary?.expensePaise || 0 },
-    ],
-    [summary],
-  );
-
-  const netPeriodPaise =
-    (summary?.incomePaise || 0) - (summary?.expensePaise || 0);
-  const hasPeriodActivity =
-    (summary?.incomePaise || 0) > 0 || (summary?.expensePaise || 0) > 0;
   const customRangeInvalid =
     rangePreset === "custom_dates" && (!customStart || !customEnd || !range);
 

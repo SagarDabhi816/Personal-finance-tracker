@@ -7,7 +7,8 @@ import {
   TrendingUp,
   TrendingDown,
   Repeat,
-  ScrollText,BanknoteArrowUp,
+  ScrollText,
+  BanknoteArrowUp,
 } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
 // @ts-ignore
@@ -33,27 +34,25 @@ const AppSidebar: React.FC = () => {
     <aside
       className={`fixed top-0 left-0 z-50 flex h-screen w-(--sidebar-width) flex-col border-r border-[#C5C5D4]/60 bg-white text-[#131B2E] shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-[translate] duration-300 ease-in-out dark:border-[#2D3A54] dark:bg-[#080D1D] dark:text-[#DEE1F9] dark:shadow-[0_1px_8px_rgba(0,0,0,0.3)] lg:transition-[width,transform] lg:overflow-x-hidden ${
         isMobileOpen ? "translate-x-0" : "-translate-x-full"
-      } lg:translate-x-0 ${
-        isExpanded ? "" : "lg:w-(--sidebar-collapsed)"
-      }`}
+      } lg:translate-x-0 ${isExpanded ? "" : "lg:w-(--sidebar-collapsed)"}`}
       aria-label="Primary sidebar"
     >
       <div
-        className={`flex min-h-16 items-center justify-center border-b border-[#C5C5D4]/60 py-4 dark:border-[#2D3A54] ${
+        className={`flex min-h-16 items-center justify-center border-b border-[#C5C5D4]/60 py-2 dark:border-[#2D3A54] ${
           isExpanded ? "gap-2 px-3" : ""
         }`}
       >
         <Link
           to="/app"
-          className={`flex min-w-0 items-center gap-3 ${
+          className={` flex min-w-0 items-center gap-3 p-2 ${
             isExpanded ? "" : "lg:mx-auto lg:gap-0"
           }`}
           aria-label="Finflow dashboard"
         >
           <img
-            src={finflowLogo}
+            src="logos/finflow-logo.svg"
             alt="Finflow Logo"
-            className="h-16 w-28 object-cover"
+            className="relative w-20.5 h-20.5 object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
         {/* <button

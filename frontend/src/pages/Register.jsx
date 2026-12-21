@@ -420,12 +420,12 @@ const Register = () => {
                       <div className="group relative mb-4">
                         <div
                           className="relative flex items-center justify-center overflow-hidden rounded-xl"
-                          style={{ width: 90, height: 90 }}
+                         
                         >
                           <img
                             src="logos/finflow-logo.svg"
                             alt="Finflow Logo"
-                            className="h-full w-full object-contain"
+                        className="relative w-22.5 h-22.5 object-contain transition-transform duration-300 group-hover:scale-105"
                           />
                         </div>
                       </div>
