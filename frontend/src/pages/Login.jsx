@@ -97,9 +97,7 @@ const Login = () => {
           showToast("Google authentication failed.", "error");
           return;
         }
-
         const response = await api.post("/auth/google", { credential });
-
         login(response.data);
 
         showToast("Login successful!", "success");
@@ -109,8 +107,7 @@ const Login = () => {
           error.response?.data?.message || "Google login failed.",
           "error",
         );
-      } finally {
-      }
+      } 
     },
     [login, navigate],
   );
