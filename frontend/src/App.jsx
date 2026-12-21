@@ -65,8 +65,8 @@ function App() {
         <Route path="settings" element={<Settings />} />
         <Route path="reports" element={<Reports />} /> */}
         </Route>
-        {/* <Route path="/" element={<Navigate to="/app" replace />} /> */}
-        {/* <Route path="*" element={<Navigate to="/app" replace />} /> */}
+        <Route path="/" element={<Navigate to="/app" replace />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
       </Routes>
     </Suspense>
   );
