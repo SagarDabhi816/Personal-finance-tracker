@@ -237,7 +237,7 @@ const InputWithLabel: FC<InputWithLabelProps> = ({
                 error,
               "border-[#22C55E] focus:border-[#22C55E] focus:ring-2 focus:ring-[#22C55E]/20":
                 success,
-              "border-[#E8EAF0] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/30 dark:border-white/[0.08]":
+              "border-[#E8EAF0] focus:border-(--color-accent-primary) focus:ring-2 focus:ring-(--color-accent)/30 dark:border-white/8":
                 !error && !success && !disabled,
             },
             className,

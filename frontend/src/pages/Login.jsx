@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { Formik, Form } from "formik";
 import { Link, useNavigate } from "react-router-dom";
-import * as Yup from "yup";
 import api from "../api/axios";
 import { useAuth } from "../context/authStore";
 import PageMeta from "../components/common/PageMeta.tsx";
@@ -8,18 +8,26 @@ import { showToast } from "../components/toaster/Toaster";
 import { getAuthPalette } from "../components/auth/authPalette";
 import { useTheme } from "../context/ThemeContext";
 import AuthPageHeader from "../components/auth/AuthPageHeader.tsx";
+import FormikInput from "../components/form/formik/FormikInput";
+import FormikPasswordInput from "../components/form/formik/FormikPasswordInput";
+import { signInSchema } from "../components/auth/auth.schemas";
 import { GoogleLogin } from "@react-oauth/google";
+import Button from "../components/ui/button/Button.tsx";
 
-// ---------------------------------------------------------------------------
-// Yup validation schema (matches existing auth requirements)
-// ---------------------------------------------------------------------------
-const loginSchema = Yup.object({
-  email: Yup.string()
-    .trim()
-    .email("Enter a valid email address")
-    .required("Email is required"),
-  password: Yup.string().required("Password is required"),
-});
+const initialValues = {
+  email: "",
+  password: "Admin@123",
+};
+
+const sharedFieldClasses =
+  " [&_label]:text-[13px] [&_label]:leading-[18px] [&_label]:font-medium [&_label]:tracking-[0.01em] [&_label]:text-(--color-text-onSurface) " +
+  "[&_input]:h-10 [&_input]:rounded-lg [&_input]:border-[1.5px] [&_input]:border-transparent [&_input]:bg-[#F2F3FF] dark:[&_input]:bg-[#161B2B] [&_input]:pl-10 [&_input]:text-[14px] [&_input]:leading-5 [&_input]:text-(--color-text-onSurface) [&_input]:shadow-none [&_input]:outline-none [&_input]:transition-all [&_input]:duration-150 " +
+  "[&_input]:focus:bg-white dark:[&_input]:focus:bg-[#080D1D] [&_input]:focus:border-[#253C95] dark:[&_input]:focus:border-[#B9C3FF] [&_input]:focus:ring-0 [&_input]:focus:shadow-[0_0_0_3px_rgba(37,60,149,0.12)] dark:[&_input]:focus:shadow-[0_0_0_3px_rgba(185,195,255,0.25)] " +
+  "[&_input[aria-invalid=true]]:bg-[#FFF5F5] dark:[&_input[aria-invalid=true]]:bg-[#2D1B25] [&_input[aria-invalid=true]]:border-[#BA1A1A] dark:[&_input[aria-invalid=true]]:border-[#f7634f] " +
+  "[&_p]:mt-1.5 [&_p]:text-[12px] [&_p]:font-medium [&_p]:text-[#BA1A1A] dark:[&_p]:text-[#f7634f]";
+
+const emailFieldClasses = `${sharedFieldClasses}`;
+const passwordFieldClasses = `${sharedFieldClasses} [&_input]:pr-[42px] [&_input[type=password]]:tracking-[0.2em]`;
 
 // ---------------------------------------------------------------------------
 // Inline styles derived from the Stitch design-token palette
@@ -37,41 +45,14 @@ const Login = () => {
   const isDark = resolvedTheme === "dark";
   const navigate = useNavigate();
 
-  // Form state
-  const [email, setEmail] = useState("sagardabhi802@gmail.com");
-  const [password, setPassword] = useState("Admin@123");
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   // -------------------------------------------------------------------------
   // Handlers
   // -------------------------------------------------------------------------
-  const validate = async () => {
-    try {
-      await loginSchema.validate({ email, password }, { abortEarly: false });
-      setErrors({});
-      return true;
-    } catch (err) {
-      const fieldErrors = {};
-      err.inner.forEach((e) => {
-        fieldErrors[e.path] = e.message;
-      });
-      setErrors(fieldErrors);
-      return false;
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const valid = await validate();
-    if (!valid) return;
-
-    setIsSubmitting(true);
+  const handleSubmit = async (values) => {
     try {
       const response = await api.post("/auth/login", {
-        email: email.trim().toLowerCase(),
-        password,
+        email: values.email.trim().toLowerCase(),
+        password: values.password,
       });
       const loggedIn = login(response.data);
       if (!loggedIn) throw new Error("Invalid login response");
@@ -83,8 +64,6 @@ const Login = () => {
           error.response?.data?.message || "Unable to login. Please try again.",
         type: "error",
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -107,7 +86,7 @@ const Login = () => {
           error.response?.data?.message || "Google login failed.",
           "error",
         );
-      } 
+      }
     },
     [login, navigate],
   );
@@ -129,68 +108,21 @@ const Login = () => {
       {/* ------------------------------------------------------------------ */}
       {/* Full-page wrapper — Stitch background + ambient glows              */}
       {/* ------------------------------------------------------------------ */}
-      <div
-        className="relative min-h-screen overflow-x-hidden"
-        style={{
-          backgroundColor: C.background,
-          fontFamily: "'Inter', 'Roboto', ui-sans-serif, system-ui, sans-serif",
-          color: C.onSurface,
-        }}
-      >
+      <div className="relative min-h-screen overflow-x-hidden bg-(--color-bg-background) text-(--color-text-onSurface)">
         {/* Ambient background glows */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           {/* Top-left blue glow */}
-          <div
-            style={{
-              position: "absolute",
-              top: "-18%",
-              left: "-10%",
-              width: 580,
-              height: 580,
-              borderRadius: "50%",
-              background: C.primaryFixed,
-              filter: "blur(120px)",
-              opacity: isDark ? 0.15 : 0.4,
-            }}
-          />
+          <div className="absolute top-[-18%] left-[-10%] w-145 h-145 opacity-40 dark:opacity-15 blur-[120px] bg-(--color-accent-primaryFixed)" />
           {/* Bottom-right teal glow */}
-          <div
-            style={{
-              position: "absolute",
-              bottom: "-20%",
-              right: "-12%",
-              width: 620,
-              height: 620,
-              borderRadius: "50%",
-              background: C.secondaryContainer,
-              filter: "blur(140px)",
-              opacity: isDark ? 0.15 : 0.35,
-            }}
-          />
+          <div className="absolute bottom-[-20%] right-[-12%] w-155 h-155 rounded-full bg-(--color-accent-secondaryContainer) blur-[140px] opacity-35 dark:opacity-15" />
           {/* Centre wash */}
-          <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: 720,
-              height: 720,
-              borderRadius: "50%",
-              background: C.surfaceContainerLow,
-              filter: "blur(100px)",
-              opacity: 0.4,
-            }}
-          />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-180 h-180 rounded-full bg-(--surface-container-low) blur-[100px] opacity-40" />
         </div>
 
         {/* ---------------------------------------------------------------- */}
         {/* Page shell: header + main + footer                               */}
         {/* ---------------------------------------------------------------- */}
-        <div
-          className="relative z-10 flex min-h-screen flex-col justify-between"
-          style={{ padding: "clamp(1rem, 3vw, 2rem)" }}
-        >
+        <div className="relative z-10 flex min-h-screen flex-col justify-between p-[clamp(1rem,3vw,2rem)]">
           <AuthPageHeader />
 
           {/* ---- Main ---------------------------------------------------- */}
@@ -201,16 +133,7 @@ const Login = () => {
                 {/* -------------------------------------------------------- */}
                 {/* Authentication Card                                       */}
                 {/* -------------------------------------------------------- */}
-                <div
-                  className="relative border flex flex-col overflow-hidden rounded-2xl"
-                  style={{
-                    background: C.surfaceContainerLowest,
-                    padding: "clamp(1.5rem, 4vw, 2.5rem)",
-                    borderColor: isDark ? "#2D3A54" : "transparent",
-
-                    boxShadow: C.cardShadow,
-                  }}
-                >
+                <div className="relative p-[clamp(1.5rem,4vw,2.5rem)] shadow-(--shadow-card) bg-(--color-bg-surfaceContainerLowest) border flex flex-col overflow-hidden rounded-2xl border-transparent dark:border-[#2D3A54]">
                   <div className="absolute rounded inset-x-0 top-0 h-1.5 bg-linear-to-r from-[#253C95] via-[#3F55AE] to-[#00696B] dark:from-[#B9C3FF] dark:via-[#7088FE] dark:to-[#44E2CD]" />
                   {/* ------------------------------------------------------ */}
                   {/* Brand logo presentation                                  */}
@@ -224,7 +147,6 @@ const Login = () => {
                         className="relative w-22.5 h-22.5 object-contain transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
-
                     {/* Headline */}
                     <h1 className="text-[30px] leading-9.5 tracking-[-0.02em] font-semibold text-(--on-surface)">
                       Sign in to Finflow
@@ -247,380 +169,118 @@ const Login = () => {
 
                   {/* Divider */}
                   <div className="relative my-6 flex items-center justify-center">
-                    <div
-                      className="h-px w-full"
-                      style={{ background: C.surfaceContainerHigh }}
-                    />
-                    <span
-                      className="absolute whitespace-nowrap px-3 text-[11px] font-semibold uppercase leading-3.5 tracking-[0.04em]"
-                      style={{
-                        background: C.surfaceContainerLowest,
-                        color: C.onSurfaceVariant,
-                      }}
-                    >
+                    <div className="h-px w-full bg-(--color-bg-surfaceContainerHigh)" />
+                    <span className="text-(--color-text-onSurfaceVariant) bg-(--color-bg-surfaceContainerLowest) absolute whitespace-nowrap px-3 text-[11px] font-semibold uppercase leading-3.5 tracking-[0.04em]">
                       Or Continue with email
                     </span>
                   </div>
                   {/* ------------------------------------------------------ */}
                   {/* Authentication form                                      */}
                   {/* ------------------------------------------------------ */}
-                  <form
+                  <Formik
+                    initialValues={initialValues}
+                    validationSchema={signInSchema}
                     onSubmit={handleSubmit}
-                    noValidate
-                    className="flex flex-col gap-4"
+                    validateOnBlur={false}
+                    validateOnChange={false}
                   >
-                    {/* Email field */}
-                    <div className="flex flex-col gap-1.5">
-                      <label
-                        htmlFor="finflow-email"
-                        style={{
-                          fontSize: 13,
-                          lineHeight: "18px",
-                          fontWeight: 500,
-                          letterSpacing: "0.01em",
-                          color: C.onSurface,
-                        }}
-                      >
-                        Account Email
-                      </label>
-                      <div className="relative flex items-center">
-                        <span
-                          className="material-symbols-outlined pointer-events-none absolute left-3"
-                          style={{ fontSize: 18, color: C.onSurfaceVariant }}
-                        >
-                          alternate_email
-                        </span>
-                        <input
-                          id="finflow-email"
-                          type="email"
-                          autoComplete="email"
-                          placeholder="you@finflow.io"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          required
-                          style={{
-                            width: "100%",
-                            height: 40,
-                            paddingLeft: 40,
-                            paddingRight: 14,
-                            background: errors.email
-                              ? isDark
-                                ? "#2D1B25"
-                                : "#FFF5F5"
-                              : C.surfaceContainerLow,
-                            color: C.onSurface,
-                            fontSize: 14,
-                            lineHeight: "20px",
-                            borderRadius: 8,
-                            border: errors.email
-                              ? `1.5px solid ${C.error}`
-                              : `1.5px solid transparent`,
-                            outline: "none",
-                            boxSizing: "border-box",
-                            transition: "all 0.15s ease",
-                            fontFamily: "inherit",
-                          }}
-                          onFocus={(e) => {
-                            e.target.style.background =
-                              C.surfaceContainerLowest;
-                            e.target.style.border = `1.5px solid ${C.primary}`;
-                            e.target.style.boxShadow = C.focusShadow;
-                          }}
-                          onBlur={(e) => {
-                            e.target.style.background = errors.email
-                              ? isDark
-                                ? "#2D1B25"
-                                : "#FFF5F5"
-                              : C.surfaceContainerLow;
-                            e.target.style.border = errors.email
-                              ? `1.5px solid ${C.error}`
-                              : "1.5px solid transparent";
-                            e.target.style.boxShadow = "none";
-                          }}
-                        />
-                      </div>
-                      {errors.email && (
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: C.error,
-                            fontWeight: 500,
-                          }}
-                        >
-                          {errors.email}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Password field */}
-                    <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between">
-                        <label
-                          htmlFor="finflow-password"
-                          style={{
-                            fontSize: 13,
-                            lineHeight: "18px",
-                            fontWeight: 500,
-                            letterSpacing: "0.01em",
-                            color: C.onSurface,
-                          }}
-                        >
-                          Password
-                        </label>
-                        <Link
-                          to="/forgot-password"
-                          style={{
-                            fontSize: 13,
-                            lineHeight: "18px",
-                            fontWeight: 500,
-                            color: C.primary,
-                            textDecoration: "none",
-                            transition: "color 0.15s",
-                          }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.color = C.primaryContainer)
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.color = C.primary)
-                          }
-                        >
-                          Forgot password?
-                        </Link>
-                      </div>
-
-                      <div className="relative flex items-center">
-                        <span
-                          className="material-symbols-outlined pointer-events-none absolute left-3"
-                          style={{ fontSize: 18, color: C.onSurfaceVariant }}
-                        >
-                          lock
-                        </span>
-                        <input
-                          id="finflow-password"
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="current-password"
-                          placeholder="••••••••••"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          required
-                          style={{
-                            width: "100%",
-                            height: 40,
-                            paddingLeft: 40,
-                            paddingRight: 42,
-                            background: errors.password
-                              ? isDark
-                                ? "#2D1B25"
-                                : "#FFF5F5"
-                              : C.surfaceContainerLow,
-                            color: C.onSurface,
-                            fontSize: 14,
-                            lineHeight: "20px",
-                            letterSpacing: showPassword ? "normal" : "0.2em",
-                            borderRadius: 8,
-                            border: errors.password
-                              ? `1.5px solid ${C.error}`
-                              : "1.5px solid transparent",
-                            outline: "none",
-                            boxSizing: "border-box",
-                            transition: "all 0.15s ease",
-                            fontFamily: "inherit",
-                          }}
-                          onFocus={(e) => {
-                            e.target.style.background =
-                              C.surfaceContainerLowest;
-                            e.target.style.border = `1.5px solid ${C.primary}`;
-                            e.target.style.boxShadow = C.focusShadow;
-                          }}
-                          onBlur={(e) => {
-                            e.target.style.background = errors.password
-                              ? isDark
-                                ? "#2D1B25"
-                                : "#FFF5F5"
-                              : C.surfaceContainerLow;
-                            e.target.style.border = errors.password
-                              ? `1.5px solid ${C.error}`
-                              : "1.5px solid transparent";
-                            e.target.style.boxShadow = "none";
-                          }}
-                        />
-                        {/* Password visibility toggle */}
-                        <button
-                          type="button"
-                          aria-label="Toggle password visibility"
-                          onClick={() => setShowPassword((v) => !v)}
-                          style={{
-                            position: "absolute",
-                            right: 10,
-                            padding: 4,
-                            background: "transparent",
-                            border: "none",
-                            cursor: "pointer",
-                            color: C.onSurfaceVariant,
-                            display: "flex",
-                            alignItems: "center",
-                            transition: "color 0.15s",
-                          }}
-                          onMouseEnter={(e) =>
-                            (e.currentTarget.style.color = C.onSurface)
-                          }
-                          onMouseLeave={(e) =>
-                            (e.currentTarget.style.color = C.onSurfaceVariant)
-                          }
-                        >
+                    {({ isSubmitting }) => (
+                      <Form noValidate className="flex flex-col gap-4">
+                        {/* Email field */}
+                        <div className="relative">
                           <span
-                            className="material-symbols-outlined"
+                            className="material-symbols-outlined text-lg! text-(--color-text-onSurfaceVariant) pointer-events-none absolute top-11 left-3 z-10 -translate-y-1/2"
+                          >
+                            alternate_email
+                          </span>
+                          <FormikInput
+                            asterisk
+                            name="email"
+                            type="email"
+                            label="Account Email"
+                            placeholder="you@finflow.io"
+                            className={`${emailFieldClasses} `}
+                          />
+                        </div>
+
+                        {/* Password field */}
+                        <div className="relative">
+                          <Link
+                            to="/forgot-password"
+                            className="absolute top-0 right-0 z-10 text-[13px] leading-4.5 font-medium no-underline transition-colors duration-150 hover:dark:text-(--color-accent-primaryContainer) text-(--color-accent-primaryContainer)"
+                           
+                            // onMouseLeave={(e) =>
+                            //   (e.currentTarget.style.color = C.primary)
+                            // }
+                          >
+                            Forgot password?
+                          </Link>
+                          <span
+                            className="material-symbols-outlined pointer-events-none text-(--color-text-onSurfaceVariant) absolute top-11 left-3 z-10 -translate-y-1/2"
                             style={{ fontSize: 18 }}
                           >
-                            {showPassword ? "visibility_off" : "visibility"}
+                            lock
                           </span>
-                        </button>
-                      </div>
-                      {errors.password && (
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: C.error,
-                            fontWeight: 500,
-                          }}
-                        >
-                          {errors.password}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Primary CTA button with gradient */}
-                    <div style={{ paddingTop: 8 }}>
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="group relative flex w-full items-center justify-center overflow-hidden rounded-lg"
-                        style={{
-                          height: 44,
-                          background: isSubmitting
-                            ? C.onSurfaceVariant
-                            : `linear-gradient(90deg, ${C.primary} 0%, ${C.primaryContainer} 55%, ${C.secondary} 100%)`,
-                          border: "none",
-                          color: C.onPrimary,
-                          fontFamily: "inherit",
-                          fontSize: 16,
-                          lineHeight: "24px",
-                          letterSpacing: "-0.01em",
-                          fontWeight: 600,
-                          cursor: isSubmitting ? "not-allowed" : "pointer",
-                          boxShadow: isSubmitting ? "none" : C.actionShadow,
-                          transition: "all 0.2s ease",
-                          opacity: isSubmitting ? 0.8 : 1,
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!isSubmitting) {
-                            e.currentTarget.style.boxShadow =
-                              C.actionHoverShadow;
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (!isSubmitting) {
-                            e.currentTarget.style.boxShadow = C.actionShadow;
-                          }
-                        }}
-                      >
-                        {/* Hover shine overlay */}
-                        <div
-                          className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                          style={{ background: "rgba(255,255,255,0.08)" }}
-                        />
-                        <div className="relative flex items-center justify-center gap-2">
-                          <span>
-                            {isSubmitting
-                              ? "Signing in…"
-                              : "Authenticate Session"}
-                          </span>
-                          {!isSubmitting && (
-                            <span
-                              className="material-symbols-outlined transition-transform duration-200 group-hover:translate-x-1"
-                              style={{ fontSize: 18 }}
-                            >
-                              arrow_forward
-                            </span>
-                          )}
+                          <FormikPasswordInput
+                            asterisk
+                            name="password"
+                            label="Password"
+                            placeholder="••••••••••"
+                            className={passwordFieldClasses}
+                          />
                         </div>
-                      </button>
-                    </div>
-                  </form>
-                  {/* ------------------------------------------------------ */}
-                  {/* Trust credentials bar                                    */}
-                  {/* ------------------------------------------------------ */}
-                  {/* <div
-                    className="mt-8 flex items-center justify-between rounded-xl px-4 py-3"
-                    style={{ background: C.surfaceContainerLow }}
-                  >
-                    <div
-                      className="flex items-center gap-2"
-                      style={{
-                        fontSize: 11,
-                        lineHeight: "14px",
-                        fontWeight: 600,
-                        color: C.onSurfaceVariant,
-                      }}
-                    >
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ fontSize: 16, color: C.secondary }}
-                      >
-                        verified_user
-                      </span>
-                      <span>End-to-End Encrypted</span>
-                    </div>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: C.outlineVariant,
-                      }}
-                    >
-                      •
-                    </span>
-                    <div
-                      className="flex items-center gap-2"
-                      style={{
-                        fontSize: 11,
-                        lineHeight: "14px",
-                        fontWeight: 600,
-                        color: C.onSurfaceVariant,
-                      }}
-                    >
-                      <span
-                        className="material-symbols-outlined"
-                        style={{ fontSize: 16, color: C.primary }}
-                      >
-                        security
-                      </span>
-                      <span>Secure HTTPS Connection</span>
-                    </div>
-                  </div> */}
+
+                        {/* Primary CTA button with gradient */}
+                        <div style={{ paddingTop: 8 }}>
+                          <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className={`text-lg! h-11 tracking-[-0.01em] font-semibold group relative flex w-full items-center justify-center overflow-hidden rounded-lg text-(--color-text-onPrimary)! transition-all duration-200 ease-in-out ${
+                              isSubmitting
+                                ? "bg-(--color-text-onSurfaceVariant) not-allowed opacity-80 shadow-none"
+                                : "pointer bg-linear-to-r from-(--color-accent-primary) from-0% via-(--color-accent-primaryContainer) via-55% to-(--color-accent-secondary) to-100% opacity-100 shadow-(--shadow-action)"
+                            }`}
+                            onMouseEnter={(e) => {
+                              if (!isSubmitting) {
+                                e.currentTarget.style.boxShadow =
+                                  C.actionHoverShadow;
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isSubmitting) {
+                                e.currentTarget.style.boxShadow =
+                                  C.actionShadow;
+                              }
+                            }}
+                          >
+                            {/* Hover shine overlay */}
+                            <div className="bg-white/8 absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                            <div className="relative flex items-center justify-center gap-2">
+                              <span>
+                                {isSubmitting
+                                  ? "Signing in…"
+                                  : "Authenticate Session"}
+                              </span>
+                              {!isSubmitting && (
+                                <span className="text-lg material-symbols-outlined transition-transform duration-200 group-hover:translate-x-1">
+                                  arrow_forward
+                                </span>
+                              )}
+                            </div>
+                          </Button>
+                        </div>
+                      </Form>
+                    )}
+                  </Formik>
                   {/* ------------------------------------------------------ */}
                   {/* Registration link                                        */}
                   {/* ------------------------------------------------------ */}
                   <div className="mt-6 text-center">
-                    <p
-                      style={{
-                        fontSize: 14,
-                        lineHeight: "20px",
-                        color: C.onSurfaceVariant,
-                        margin: 0,
-                      }}
-                    >
-                      New to Finflow?{" "}
+                    <p className="m-0 text-sm text-(--color-text-onSurfaceVariant)">
+                      New to Finflow?
                       <Link
                         to="/register"
-                        style={{
-                          fontSize: 13,
-                          lineHeight: "18px",
-                          fontWeight: 600,
-                          color: C.primary,
-                          textDecoration: "none",
-                          marginLeft: 4,
-                        }}
+                        className="text-[13px] text-(--color-accent-primary) leading-4.5 font-semibold no-underline ml-1"
                         onMouseEnter={(e) =>
                           (e.currentTarget.style.textDecoration = "underline")
                         }
@@ -641,11 +301,10 @@ const Login = () => {
 
           {/* ---- Footer -------------------------------------------------- */}
           <footer
-            className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 py-4 sm:flex-row"
+            className="mx-auto text-(--color-text-onSurfaceVariant) flex w-full max-w-7xl flex-col items-center justify-between gap-2 py-4 sm:flex-row"
             style={{
               fontSize: 12,
               lineHeight: "16px",
-              color: C.onSurfaceVariant,
             }}
           >
             <p style={{ margin: 0 }}>
@@ -653,6 +312,7 @@ const Login = () => {
             </p>
             <div className="flex items-center gap-4">
               <a
+                className=""
                 href="#"
                 style={{
                   color: C.onSurfaceVariant,

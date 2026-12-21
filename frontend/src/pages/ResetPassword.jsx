@@ -231,30 +231,11 @@ export default function ResetPassword() {
       {/* ------------------------------------------------------------------ */}
       {/* Full-page wrapper — same background + ambient glows as Login       */}
       {/* ------------------------------------------------------------------ */}
-      <div
-        className="relative min-h-screen overflow-x-hidden"
-        style={{
-          backgroundColor: C.background,
-          fontFamily: "'Inter', 'Roboto', ui-sans-serif, system-ui, sans-serif",
-          color: C.onSurface,
-        }}
-      >
+      <div className="relative min-h-screen overflow-x-hidden bg-(--color-bg-background) text-(--color-text-onSurface)">
         {/* Ambient background glows — identical positions to Login */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           {/* Top-left blue glow */}
-          <div
-            style={{
-              position: "absolute",
-              top: "-18%",
-              left: "-10%",
-              width: 580,
-              height: 580,
-              borderRadius: "50%",
-              background: C.primaryFixed,
-              filter: "blur(120px)",
-              opacity: isDark ? 0.15 : 0.4,
-            }}
-          />
+          <div className="absolute top-[-18%] left-[-10%] w-145 h-145 opacity-40 dark:opacity-15 blur-[120px] bg-(--color-accent-primaryFixed)" />
           {/* Bottom-right teal glow */}
           <div
             style={{
@@ -301,14 +282,7 @@ export default function ResetPassword() {
               {/* Card wrapper with ambient brand glows */}
               <div className="relative w-full max-w-120">
                 {/* Card-level ambient glows */}
-                <div
-                  className="pointer-events-none absolute -left-12 -top-10 h-64 w-64 rounded-full"
-                  style={{
-                    background: C.secondaryContainer,
-                    filter: "blur(48px)",
-                    opacity: isDark ? 0.15 : 0.4,
-                  }}
-                />
+                <div className="blur-[48px] opacity-35 dark:opacity-15 pointer-events-none bg-(--color-accent-secondaryContainer absolute -left-12 -top-10 h-64 w-64 rounded-full" />
                 <div
                   className="pointer-events-none absolute -bottom-8 -right-10 h-72 w-72 rounded-full"
                   style={{

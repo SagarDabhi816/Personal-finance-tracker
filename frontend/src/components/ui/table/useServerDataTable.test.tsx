@@ -1,3 +1,4 @@
+// @ts-ignore Vitest is provided by the test runner, even when its types are unavailable here.
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useServerDataTable } from "./useServerDataTable";

@@ -117,56 +117,15 @@ export default function ForgotPassword() {
       {/* ------------------------------------------------------------------ */}
       {/* Full-page wrapper — same background + ambient glows as Login       */}
       {/* ------------------------------------------------------------------ */}
-      <div
-        className="relative min-h-screen overflow-x-hidden"
-        style={{
-          backgroundColor: C.background,
-          fontFamily: "'Inter', 'Roboto', ui-sans-serif, system-ui, sans-serif",
-          color: C.onSurface,
-        }}
-      >
+      <div className="relative min-h-screen overflow-x-hidden bg-(--color-bg-background) text-(--color-text-onSurface)">
         {/* Ambient background glows — identical to Login / ResetPassword */}
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div
-            style={{
-              position: "absolute",
-              top: "-18%",
-              left: "-10%",
-              width: 580,
-              height: 580,
-              borderRadius: "50%",
-              background: C.primaryFixed,
-              filter: "blur(120px)",
-              opacity: isDark ? 0.15 : 0.4,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              bottom: "-20%",
-              right: "-12%",
-              width: 620,
-              height: 620,
-              borderRadius: "50%",
-              background: C.secondaryContainer,
-              filter: "blur(140px)",
-              opacity: isDark ? 0.1 : 0.35,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              width: 720,
-              height: 720,
-              borderRadius: "50%",
-              background: C.surfaceContainerLow,
-              filter: "blur(100px)",
-              opacity: 0.4,
-            }}
-          />
+          {/* Top-left blue glow */}
+          <div className="absolute top-[-18%] left-[-10%] w-145 h-145 opacity-40 dark:opacity-15 blur-[120px] bg-(--color-accent-primaryFixed)" />
+          {/* Bottom-right teal glow */}
+          <div className="absolute bottom-[-20%] right-[-12%] w-155 h-155 rounded-full bg-(--color-accent-secondaryContainer) blur-[140px] opacity-35 dark:opacity-15" />
+          {/* Centre wash */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-180 h-180 rounded-full bg-(--surface-container-low) blur-[100px] opacity-40" />
         </div>
 
         {/* ---------------------------------------------------------------- */}

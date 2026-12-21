@@ -13,6 +13,7 @@ interface FormikPasswordInputProps {
   className?: string;
   maxLength?: number;
   showLimit?: number;
+  asterisk?: boolean;
 }
 
 const FormikPasswordInput = ({
@@ -21,6 +22,7 @@ const FormikPasswordInput = ({
   placeholder,
   disabled,
   required,
+  asterisk,
   className,
   maxLength,
   showLimit,
@@ -50,6 +52,7 @@ const FormikPasswordInput = ({
         type={showPassword ? "text" : "password"}
         label={label}
         placeholder={placeholder}
+        asterisk={asterisk}
         disabled={disabled}
         required={required}
         error={showError}

@@ -14,50 +14,128 @@ body {
   overscroll-behavior-y: contain;
 }
 
-.Toastify__toast-container {
-  z-index: 110000 !important;
-}
-
 :root {
-  /* Dynamic Centralized Primary Accent System (Default Gold) */
-
+  --sidebar-width: 220px;
+  --sidebar-collapsed: 62px;
+  --header-height: 60px;
   --color-accent-text: #241320;
   --color-accent-subtle: rgba(212, 175, 55, 0.15);
-
   /* Warm immersive surfaces (aligned with auth) */
-  /* --color-bg-canvas: #F7F5FC; */
+  --color-bg-canvas: #f7f5fc;
   --color-bg-card: rgba(255, 255, 255, 0.82);
   --color-bg-elevated: #ffffff;
   --color-bg-sidebar: #faf7f1;
-  --color-border: rgba(212, 175, 55, 0.18);
-  --color-divider: rgba(36, 19, 32, 0.06);
 
-  /* Typography */
+  /* ===== Accent / Brand ===== */
+  --color-accent-primary: #253c95;
+  --color-accent-primaryContainer: #3f55ae;
+  --color-accent-primaryFixed: #dde1ff;
+  --color-accent-secondary: #00696b;
+  --color-accent-secondaryContainer: #96eef0;
+  --color-accent-tertiary: #6a3700;
+
+  /* ===== Backgrounds & Surfaces ===== */
+  --color-bg-background: #faf8ff;
+  --color-bg-surface: #ffffff;
+  --color-bg-surfaceContainerLowest: #ffffff;
+  --color-bg-surfaceContainerLow: #f2f3ff;
+  --color-bg-surfaceContainer: #eaedff;
+  --color-bg-surfaceContainerHigh: #e2e7ff;
+
+  /* ===== Text Typography  ===== */
+  --color-text-onSurfaceVariant: #444652;
+  --color-text-onPrimary: #ffffff;
+  --color-text-onSecondary: #ffffff;
+  --color-text-onSurface: #131b2e;
   --color-text-primary: #1a1520;
   --color-text-secondary: #6b6470;
   --color-text-muted: #9a93a0;
 
-  /* Status Colors */
+  /* ===== Borders / Outlines ===== */
+  --color-border-outline: #757683;
+  --color-border-outlineVariant: #c5c5d4;
+  --color-border: rgba(212, 175, 55, 0.18);
+  --color-divider: rgba(36, 19, 32, 0.06);
+
+  /* ===== Status Colors ===== */
   --color-success: #22c55e;
   --color-warning: #f59e0b;
+  --color-state-warning: #f59e0b;
+  --color-state-info: #3b82f6;
+  --color-state-error: #ba1a1a;
   --color-danger: #ef4444;
 
-  --sidebar-width: 220px;
-  --sidebar-collapsed: 62px;
-  --header-height: 60px;
+  /* ===== Shadows ===== */
+  --shadow-card:
+    0 20px 60px rgba(37, 60, 149, 0.08), 0 1px 3px rgba(37, 60, 149, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(37, 60, 149, 0.12);
+  --shadow-action: 0 4px 14px rgba(37, 60, 149, 0.3);
+  --shadow-actionHover: 0 6px 20px rgba(37, 60, 149, 0.4);
 }
 
 .dark {
+  --color-text-onSurface: #dee1f9;
   --color-bg-canvas: #0e1323;
   --color-bg-card: rgba(17, 23, 38, 0.82);
   --color-bg-elevated: #182032;
   --color-bg-sidebar: #0a0e16;
   --color-border: rgba(212, 175, 55, 0.12);
   --color-divider: rgba(255, 255, 255, 0.05);
-
   --color-text-primary: #f8f9fa;
   --color-text-secondary: #94a3b8;
   --color-text-muted: #64748b;
+
+  --color-text-onSurface: #dee1f9;
+  --color-bg-canvas: #0e1323;
+  --color-bg-card: rgba(17, 23, 38, 0.82);
+  --color-bg-elevated: #182032;
+  --color-bg-sidebar: #0a0e16;
+  --color-border: rgba(212, 175, 55, 0.12);
+  --color-divider: rgba(255, 255, 255, 0.05);
+  --color-text-primary: #f8f9fa;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+
+  /* ===== Accent / Brand ===== */
+  --color-accent-primary: #b9c3ff;
+  --color-accent-primaryContainer: #7088fe;
+  --color-accent-primaryFixed: #dee1ff;
+  --color-accent-secondary: #44e2cd;
+  --color-accent-secondaryContainer: #03c6b2;
+  --color-accent-tertiary: #ffb779;
+
+  /* ===== Backgrounds & Surfaces ===== */
+  --color-bg-background: #0e1323;
+  --color-bg-surface: #1e293b;
+  --color-bg-surfaceContainerLowest: #080d1d;
+  --color-bg-surfaceContainerLow: #161b2b;
+  --color-bg-surfaceContainer: #1a1f30;
+  --color-bg-surfaceContainerHigh: #25293a;
+
+  /* ===== Text (--color-text-onSurface is above) ===== */
+  --color-text-onSurfaceVariant: #c5c5d6;
+  --color-text-onPrimary: #00218c;
+  --color-text-onSecondary: #003731;
+
+  /* ===== Borders / Outlines ===== */
+  --color-border-outline: #8f909f;
+  --color-border-outlineVariant: #444653;
+
+  /* ===== Status ===== */
+  --color-state-warning: #ffb779;
+  --color-state-info: #b9c3ff;
+  --color-state-error: #f7634f;
+  
+
+  /* ===== Shadows ===== */
+  --shadow-card: 0 20px 60px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-focus: 0 0 0 3px rgba(185, 195, 255, 0.25);
+  --shadow-action: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-actionHover: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.Toastify__toast-container {
+  z-index: 110000 !important;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -68,7 +146,6 @@ body {
   --font-mono: "gilroy", ui-monospace, monospace;
   /* Legacy alias used across the app */
   --font-outfit: "gilroy", ui-sans-serif, system-ui, sans-serif;
-
   --breakpoint-2xsm: 375px;
   --breakpoint-xsm: 425px;
   --breakpoint-sm: 640px;
