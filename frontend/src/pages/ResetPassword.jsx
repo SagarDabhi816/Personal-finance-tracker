@@ -310,40 +310,15 @@ export default function ResetPassword() {
                   <div className="mb-8 flex flex-col items-center text-center">
                     {/* Logo with glow */}
                     <div className="group relative mb-5 cursor-pointer">
-                      <div
-                        className="absolute inset-0 rounded-full transition-opacity duration-500 group-hover:opacity-90"
-                        style={{
-                          background: C.secondaryContainer,
-                          filter: "blur(20px)",
-                          opacity: 0.6,
-                        }}
-                      />
                       <img
-                        src="logos/finflow-logo.svg"
+                        src="/logos/finflow-logo.svg"
+                        
                         alt="Finflow Logo"
-                        className="relative object-contain transition-transform duration-300 group-hover:scale-105"
+                        className="relative w-22.5 h-22.5 object-contain transition-transform duration-300 group-hover:scale-105"
                         style={{ width: 90, height: 90 }}
                       />
                     </div>
 
-                    {/* Category pill */}
-                    <span
-                      className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 uppercase"
-                      style={{
-                        background: C.surfaceContainer,
-                        color: C.secondary,
-                        fontSize: 11,
-                        lineHeight: "14px",
-                        letterSpacing: "0.04em",
-                        fontWeight: 600,
-                      }}
-                    >
-                      <span
-                        className="inline-block rounded-full"
-                        style={{ width: 6, height: 6, background: C.secondary }}
-                      />
-                      Account Security
-                    </span>
 
                     {/* Headline */}
                     <h1

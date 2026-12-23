@@ -2,31 +2,30 @@ const nodemailer = require("nodemailer");
 
 const sendEmail = async ({ to, subject, text, html }) => {
   let transporter;
-
   if (process.env.SMTP_HOST && process.env.SMTP_PORT) {
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT),
       secure: process.env.SMTP_SECURE === "true",
       auth: {
-        user: process.env.SMTP_USER || process.env.EMAIL_USER,
+        user: process.env.SMTP_USER || process.env.SMTP_HOST,
         pass: process.env.SMTP_PASS,
       },
     });
   } else if (
-    process.env.EMAIL_USER &&
-    process.env.CLIENT_ID &&
-    process.env.CLIENT_SECRET &&
-    process.env.EMAIL_REFRESH_TOKEN
+    process.env.SMTP_HOST &&
+    process.env.OAUTH_CLIENTID &&
+    process.env.OAUTH_CLIENT_SECRET &&
+    process.env.OAUTH_REFRESH_TOKEN
   ) {
     transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
         type: "OAuth2",
-        user: process.env.EMAIL_USER,
-        clientId: process.env.CLIENT_ID,
-        clientSecret: process.env.CLIENT_SECRET,
-        refreshToken: process.env.EMAIL_REFRESH_TOKEN,
+        user: process.env.SMTP_HOST,
+        clientId: process.env.OAUTH_CLIENTID,
+        clientSecret: process.env.OAUTH_CLIENT_SECRET,
+        refreshToken: process.env.OAUTH_REFRESH_TOKEN,
       },
     });
   } else {
@@ -36,7 +35,7 @@ const sendEmail = async ({ to, subject, text, html }) => {
   }
 
   await transporter.sendMail({
-    from: `Finflow <${process.env.EMAIL_USER}>`,
+    from: `Finflow <${process.env.SMTP_HOST}>`,
     to,
     subject,
     text,

@@ -15,12 +15,12 @@ import { GoogleLogin } from "@react-oauth/google";
 import Button from "../components/ui/button/Button.tsx";
 
 const initialValues = {
-  email: "",
+  email: "sagardabhi816@gmail.com",
   password: "Admin@123",
 };
 
 const sharedFieldClasses =
-  " [&_label]:text-[13px] [&_label]:leading-[18px] [&_label]:font-medium [&_label]:tracking-[0.01em] [&_label]:text-(--color-text-onSurface) " +
+  "[&_label]:text-[13px] [&_label]:leading-[18px] [&_label]:font-medium [&_label]:tracking-[0.01em] [&_label]:text-(--color-text-onSurface) " +
   "[&_input]:h-10 [&_input]:rounded-lg [&_input]:border-[1.5px] [&_input]:border-transparent [&_input]:bg-[#F2F3FF] dark:[&_input]:bg-[#161B2B] [&_input]:pl-10 [&_input]:text-[14px] [&_input]:leading-5 [&_input]:text-(--color-text-onSurface) [&_input]:shadow-none [&_input]:outline-none [&_input]:transition-all [&_input]:duration-150 " +
   "[&_input]:focus:bg-white dark:[&_input]:focus:bg-[#080D1D] [&_input]:focus:border-[#253C95] dark:[&_input]:focus:border-[#B9C3FF] [&_input]:focus:ring-0 [&_input]:focus:shadow-[0_0_0_3px_rgba(37,60,149,0.12)] dark:[&_input]:focus:shadow-[0_0_0_3px_rgba(185,195,255,0.25)] " +
   "[&_input[aria-invalid=true]]:bg-[#FFF5F5] dark:[&_input[aria-invalid=true]]:bg-[#2D1B25] [&_input[aria-invalid=true]]:border-[#BA1A1A] dark:[&_input[aria-invalid=true]]:border-[#f7634f] " +
@@ -209,9 +209,9 @@ const Login = () => {
                             to="/forgot-password"
                             className="absolute top-0 right-0 z-10 text-[13px] leading-4.5 font-medium no-underline transition-colors duration-150 hover:dark:text-(--color-accent-primaryContainer) text-(--color-accent-primaryContainer)"
                            
-                            // onMouseLeave={(e) =>
-                            //   (e.currentTarget.style.color = C.primary)
-                            // }
+                            onMouseLeave={(e) =>
+                              (e.currentTarget.style.color = C.primary)
+                            }
                           >
                             Forgot password?
                           </Link>

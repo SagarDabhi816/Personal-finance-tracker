@@ -6,7 +6,7 @@ const sendEmail = require("../utils/sendEmail.js");
 const RevokedToken = require("../models/RevokedToken.js");
 const { OAuth2Client } = require("google-auth-library");
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(process.env.OAUTH_CLIENTID);
 // ===============================
 // REGISTER
 // ===============================
@@ -52,7 +52,7 @@ const registerUser = async (req, res) => {
 
     if (userExists) {
       return res.status(400).json({
-        message: "User exists",
+        message: "User already exists with this email",
       });
     }
 
@@ -114,7 +114,7 @@ const loginUser = async (req, res) => {
       email: normalizedEmail,
     }).select("+password");
 
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(401).json({
         message: "Invalid credentials",
       });
@@ -163,7 +163,7 @@ const googleLogin = async (req, res) => {
     // Verify Google ID token
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: process.env.OAUTH_CLIENTID,
     });
 
     const payload = ticket.getPayload();
@@ -306,6 +306,7 @@ const forgotPassword = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
     const user = await User.findOne({ email: normalizedEmail });
+
 
     if (!user) {
       return res.json({
