@@ -338,7 +338,7 @@ const History = () => {
                 onChange={(event) =>
                   table.setFilter("startDate", event.target.value)
                 }
-                className={dateInputClass}
+                className={`${dateInputClass}  [&::-webkit-calendar-picker-indicator]:cursor-pointer dark:[&::-webkit-calendar-picker-indicator]:invert `}
               />
             </label>
             <label className="grid gap-1 text-xs font-medium text-(--color-text-secondary)">
@@ -350,7 +350,7 @@ const History = () => {
                 onChange={(event) =>
                   table.setFilter("endDate", event.target.value)
                 }
-                className={dateInputClass}
+                className={` ${dateInputClass}  [&::-webkit-calendar-picker-indicator]:cursor-pointer dark:[&::-webkit-calendar-picker-indicator]:invert `}
               />
             </label>
             <p className="pb-2 text-xs text-(--color-text-muted)">

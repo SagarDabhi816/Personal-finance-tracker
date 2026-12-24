@@ -228,7 +228,7 @@ const InputWithLabel: FC<InputWithLabelProps> = ({
           }
           aria-invalid={error ? "true" : "false"}
           className={clsx(
-            "h-11 w-full min-w-0 rounded-[14px] border bg-white px-4 py-2.5 text-sm text-[#18181B] shadow-xs transition-all placeholder-[#9CA3AF] dark:bg-[#111726] dark:text-white dark:placeholder-[#64748B]",
+            "scheme-light dark:scheme-dark h-11 w-full min-w-0 rounded-[14px] border bg-white px-4 py-2.5 text-sm text-[#18181B] shadow-xs transition-all placeholder-[#9CA3AF] dark:bg-[#111726] dark:text-white dark:placeholder-[#64748B]",
             endAdornment && "pr-11",
             {
               "cursor-not-allowed border-[#E8EAF0] bg-gray-100 text-[#9CA3AF] opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-gray-500":
